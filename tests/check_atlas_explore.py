@@ -13,5 +13,11 @@ assert "their order is not a measured travel route" in map_page
 assert "views follow the chart" in map_page
 assert "const url=mapUrlFor(loc.id).href;" in js
 assert "document.querySelectorAll('.atlas-pin').forEach" in js
+# High precision map controls should preserve the same established map data.
+assert 'const MAX_ZOOM = 12;' in js
+assert 'clamp(view.zoom*multiplier,1,MAX_ZOOM)' in js
+assert 'loc.x=Number(x.toFixed(3));loc.y=Number(y.toFixed(3));' in js
+assert "viewport.addEventListener('lostpointercapture',endPointer);" in js
+assert 'distance:mid.distance' in js
 assert 'id="atlas-edit-toggle"' in map_page
 print('Atlas regional navigation smoke tests passed.')
