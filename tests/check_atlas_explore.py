@@ -29,6 +29,14 @@ assert 'function syncPositionFields(loc)' in js
 assert 'state.position = {id:loc.id,x:loc.x,y:loc.y}' in js
 assert 'const dx=direction' in js
 assert 'id="atlas-edit-toggle"' in map_page
+# Zooming must not make pin emblems cover progressively more of the chart.
+css=(ROOT/'_site/assets/map.css').read_text(encoding='utf-8')
+assert "pinsEl.style.setProperty('--atlas-pin-counter-scale'" in js
+assert "pinsEl.style.setProperty('--atlas-pin-symbol-scale'" in js
+assert 'Math.pow(view.zoom, -0.45)' in js
+assert 'scale(var(--atlas-pin-counter-scale,1))' in css
+assert 'scale(var(--atlas-pin-symbol-scale,1))' in css
+assert '.atlas-viewport.is-positioning .atlas-pin{pointer-events:none}' in css
 import yaml
 locations = yaml.safe_load((ROOT/'data/avalor-map.yml').read_text(encoding='utf-8'))['locations']
 tumbledown = next((item for item in locations if item['id']=='tumbledown'), None)
