@@ -202,6 +202,12 @@ def main():
                                 page.locator('#atlas-zoom-in').click()
                                 page.locator('#atlas-zoom-in').click()
                                 page.locator('#atlas-zoom-in').click()
+                                # The emblem has a 160ms CSS resize transition.
+                                # Measure the settled geometry, not an in-flight frame
+                                # immediately after the zoom control is clicked.
+                                page.locator('.atlas-pin-symbol').first.evaluate("""(el) =>
+                                    Promise.all(el.getAnimations().map(animation =>
+                                        animation.finished.catch(() => {})))""")
                                 after=marker_geometry()
                                 check(after is not None and after["iconWidth"] < before["iconWidth"] * .82,
                                       f"{size}/{theme}: map marker emblem did not shrink as zoom increased")
