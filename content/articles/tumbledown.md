@@ -24,7 +24,7 @@ facts: >-
   Historical crises: Deaths of Rowena and Graham Rumbuckle; later headless-rider
   attack
 
-  Cartographic position: Known forest border; exact atlas point not established
+  Cartographic position: Between Heaven's Heart and Lord Osmo's Tower, southwest Forest of the Fey beside water; exact point unrecorded
 related: ferris-rumbuckle,hunters-guild,planes-of-existence,forest-of-the-fey,kingdom-of-avalor
 source: Creator-supplied Ferris Rumbuckle character history (November 2026)
 featured: false
@@ -33,7 +33,7 @@ featured: false
 
 **Tumbledown** is a small gnome village **within Avalor, at the border of the [[Forest of the Fey]]**. The surrounding woods hold strange creatures and tracks not easily understood by those who encounter them. Their mysteries have long demanded both curiosity and caution from those who live there.
 
-The Forest of the Fey is a Material Plane extension of the **[[The Planes of Existence#the-feywild-and-the-forest-at-home|Feywild]]**. Tumbledown's position along its border explains the village's closeness to fey country without moving the settlement into a different plane. The village's **exact atlas coordinates remain unrecorded**; its existence within Avalor and beside the forest are established.
+The Forest of the Fey is a Material Plane extension of the **[[The Planes of Existence#the-feywild-and-the-forest-at-home|Feywild]]**. Tumbledown's position along its border explains the village's closeness to fey country without moving the settlement into a different plane. On the present cartographic account, its approximate setting is **between Heaven's Heart and Lord Osmo's Tower, toward the southwestern edge of the Forest of the Fey, near the adjoining river or lake**. The village's **exact atlas coordinates remain unrecorded**; its position will be confirmed by the archivist rather than inferred from the map.
 
 The community's history is preserved most clearly in the life of **[[ferris-rumbuckle|Ferris Rumbuckle]]**, a gnome whose childhood was shaped by people who worked with their hands and others who traveled the dangerous woodland paths beyond the village.
 
