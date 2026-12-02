@@ -407,8 +407,8 @@ locations:
   - id: stannisport
     name: Stannisport
     type: settlement
-    x: 60.49
-    y: 47.68
+    x: 60.073
+    y: 46.692
     description: >-
       Trade port on the River Juce joined by Heroes Bridge; home of the Clerics
       Guild.
