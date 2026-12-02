@@ -32,10 +32,12 @@ assert 'id="atlas-edit-toggle"' in map_page
 # Zooming must not make pin emblems cover progressively more of the chart.
 css=(ROOT/'_site/assets/map.css').read_text(encoding='utf-8')
 assert "pinsEl.style.setProperty('--atlas-pin-counter-scale'" in js
-assert "pinsEl.style.setProperty('--atlas-pin-symbol-scale'" in js
-assert 'Math.pow(view.zoom, -0.45)' in js
+assert "pinsEl.style.setProperty('--atlas-pin-visible-size'" in js
+assert 'Math.max(21, 29 - 3 * Math.log2(view.zoom))' in js
 assert 'scale(var(--atlas-pin-counter-scale,1))' in css
-assert 'scale(var(--atlas-pin-symbol-scale,1))' in css
+assert 'width:var(--atlas-pin-visible-size,29px)' in css
+assert 'pinShapes' in js and '<svg class="atlas-pin-symbol"' in js
+assert '.atlas-pin-art{fill:none;stroke:' in css
 assert '.atlas-viewport.is-positioning .atlas-pin{pointer-events:none}' in css
 import yaml
 locations = yaml.safe_load((ROOT/'data/avalor-map.yml').read_text(encoding='utf-8'))['locations']
