@@ -4,6 +4,17 @@ image_alt: An illustrated parchment map of Avalor, with its mountains, forests,
   waterways, and surrounding seas.
 image_credit: New official map of Avalor
 locations:
+  - id: tumbledown
+    name: Tumbledown
+    type: settlement
+    x:
+    y:
+    description: Gnome woodland village near the southwestern edge of the Forest
+      of the Fey, between Heaven's Heart and Lord Osmo's Tower, beside the
+      nearby river or lake. Exact map position awaiting the archivist's placement.
+    article: tumbledown
+    published: false
+    provisional: true
   - id: forest-of-the-fey
     name: Forest of the Fey
     type: region
