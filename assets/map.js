@@ -67,6 +67,11 @@
     view.x = w <= viewport.clientWidth ? (viewport.clientWidth-w)/2 : clamp(view.x,viewport.clientWidth-w,0);
     view.y = h <= viewport.clientHeight ? (viewport.clientHeight-h)/2 : clamp(view.y,viewport.clientHeight-h,0);
     scene.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.scale})`;
+    // Pins live inside the zoomed scene, so counter-scale their hit targets.
+    // The visible emblem shrinks further as map detail increases. Both CSS
+    // transforms are centered on the marker's true X/Y anchor.
+    pinsEl.style.setProperty('--atlas-pin-counter-scale', String(1 / view.scale));
+    pinsEl.style.setProperty('--atlas-pin-symbol-scale', String(Math.max(0.42, Math.pow(view.zoom, -0.45))));
     readout.textContent = Math.round(view.zoom*100)+'%';
   }
   function reset() {
@@ -214,6 +219,9 @@
       const btn=document.createElement('button');
       btn.type='button';btn.className='atlas-pin'+(loc.provisional?' is-provisional':'')+(loc.initiallyUnplaced?' is-preview':'')+(loc.id===state.selected?' is-selected':'')+(historicalPins.has(loc.id)?' is-historical':'');
       btn.dataset.id=loc.id;btn.dataset.type=loc.type;
+      // In the positioning desk, the list/dropdown selects the active marker.
+      // Map clicks must reach the coordinate picker even directly over a pin.
+      btn.tabIndex=state.editing?-1:0;
       btn.style.left=loc.x+'%';btn.style.top=loc.y+'%';
       btn.setAttribute('aria-label',loc.name+(loc.provisional?' (approximate location)':''));
       btn.innerHTML=`<span class="atlas-pin-symbol" aria-hidden="true">${icons[loc.type]||'✦'}</span><span class="atlas-pin-label">${escape(loc.name)}</span>`;
