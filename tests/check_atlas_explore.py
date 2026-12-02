@@ -33,8 +33,17 @@ import yaml
 locations = yaml.safe_load((ROOT/'data/avalor-map.yml').read_text(encoding='utf-8'))['locations']
 tumbledown = next((item for item in locations if item['id']=='tumbledown'), None)
 assert tumbledown and tumbledown['article']=='tumbledown'
-assert tumbledown['x'] is None and tumbledown['y'] is None
-assert tumbledown['published'] is False
+# The DM may place Tumbledown in Pages CMS after this feature ships.
+# Both states are valid: fully unplaced and hidden, or fully located with
+# explicit publication controls. Do not pin the build to draft-era values.
+coordinates = (tumbledown.get('x'), tumbledown.get('y'))
+assert (coordinates[0] is None) == (coordinates[1] is None), "Tumbledown needs both X and Y"
+if coordinates[0] is None:
+    assert tumbledown['published'] is False, "Unplaced Tumbledown cannot be shown to players"
+else:
+    assert all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in coordinates), "Tumbledown coordinates out of bounds"
+    assert isinstance(tumbledown.get('published'), bool), "Publication must be explicitly true/false"
+    assert isinstance(tumbledown.get('provisional'), bool), "Provisional status must be explicitly true/false"
 assert 'southwestern edge' in tumbledown['description'].lower()
 assert 'Heaven' in tumbledown['description'] and 'Osmo' in tumbledown['description']
 print('Atlas regional navigation smoke tests passed.')
