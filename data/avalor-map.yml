@@ -252,8 +252,8 @@ locations:
   - id: great-fork-tower
     name: The Great Fork Tower
     type: institution
-    x: 41.08
-    y: 76.07
+    x: 41.154
+    y: 77.965
     description: Ancient defensive tower now used to train Avalor's standing army.
     article: great-fork-tower
     published: true
