@@ -75,3 +75,18 @@
   .atlas-map-column{border-right:1px solid #606049}
   .atlas-panel{border-top:0;border-left:1px solid #606049}
 }
+
+/* Precise positioning remains an editor-only, local preview. */
+.atlas-precision-editor{border:1px solid #63746f;background:#1b2c34;padding:14px;margin:12px 0 14px;display:grid;gap:13px}
+.atlas-precision-fields{display:flex;align-items:flex-end;gap:11px;flex-wrap:wrap}
+.atlas-precision-fields label{display:grid;gap:6px;min-width:125px;flex:1 1 135px;color:#e9d7b1;font-size:11px}
+.atlas-precision-fields input{width:100%;padding:9px 10px;border:1px solid #8d7959;border-radius:3px;background:#132730;color:#f6e8ce;font:13px var(--font-body)}
+.atlas-precision-fields button,.atlas-nudge-buttons button{border:1px solid #b79b6a;border-radius:3px;background:#32454b;color:#f0dbb5;padding:9px 12px;min-height:38px;cursor:pointer}
+.atlas-precision-fields button:hover,.atlas-nudge-buttons button:hover{background:#5b503c}
+.atlas-precision-fields button:focus-visible,.atlas-precision-fields input:focus-visible,.atlas-nudge-row select:focus-visible,.atlas-nudge-buttons button:focus-visible{outline:2px solid #f5d091;outline-offset:2px}
+.atlas-nudge-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#d4c5a9;font-size:11px}
+.atlas-nudge-row label{display:flex;align-items:center;gap:8px}
+.atlas-nudge-row select{background:#132730;color:#f6e8ce;border:1px solid #8d7959;border-radius:3px;padding:8px}
+.atlas-nudge-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.atlas-nudge-buttons button{min-width:39px;padding:8px}
+@media(max-width:610px){.atlas-precision-editor{padding:11px}.atlas-precision-fields button{width:100%}.atlas-nudge-row{justify-content:space-between}}
