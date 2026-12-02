@@ -26,6 +26,13 @@ ferris_raw = (ARTICLES / "ferris-rumbuckle.md").read_text(encoding="utf-8")
 place_raw = (ARTICLES / "tumbledown.md").read_text(encoding="utf-8")
 assert all(word in ferris_raw for word in ("Winnifred", "Winnie", "Grams")), "Ferris family correction missing"
 assert all(word in place_raw for word in ("Winnifred", "Winnie", "Grams")), "Village family correction missing"
+# Family, village-specific Fey culture and Dullahan continuity must agree.
+for marker in ("Kindle Tenderspark", "Rowan", "Grayham", "Haize", "Sylver",
+               "Took", "Cradle Tree", "A Moment More", "same Dullahan"):
+    assert marker.lower() in ferris_raw.lower(), f"Ferris lore missing: {marker}"
+for marker in ("Cradle Tree", "Cradle Day", "Took", "Sylvie", "Hazel",
+               "same Dullahan", "The Menagerie", "southwestern edge"):
+    assert marker.lower() in place_raw.lower(), f"Tumbledown lore missing: {marker}"
 wrong_name = [p.name for p in files if "Tumbletown" in p.read_text(encoding="utf-8")]
 assert not wrong_name, f"Published records still use Tumbletown: {wrong_name}"
 
