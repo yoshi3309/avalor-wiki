@@ -467,8 +467,8 @@ locations:
   - id: river-juce
     name: River Juce
     type: water
-    x: 55.81
-    y: 43.92
+    x: 56.016
+    y: 45.273
     description: River passing through Stannisport beneath Heroes Bridge.
     article: stannisport
     published: true
