@@ -261,8 +261,8 @@ locations:
   - id: cove-city
     name: Cove City
     type: settlement
-    x: 24
-    y: 54.026
+    x: 24.119
+    y: 49.952
     description: >-
       A port of Avalor connected to the King's Road and the kingdom's inland
       commercial routes.
