@@ -177,6 +177,40 @@ def main():
                                   f"{size}/{theme}: zoom control missing")
                             check(page.locator("#atlas-search").count() == 1,
                                   f"{size}/{theme}: atlas location search missing")
+                            # Visual pin size shrinks with zoom, while the public
+                            # hit target remains stable and its map anchor exact.
+                            def marker_geometry():
+                                return page.evaluate("""() => {
+                                    const pin=document.querySelector('.atlas-pin');
+                                    const art=document.querySelector('.atlas-pin-symbol');
+                                    const scene=document.querySelector('#atlas-scene');
+                                    if (!pin || !art || !scene) return null;
+                                    const r=pin.getBoundingClientRect();
+                                    const a=art.getBoundingClientRect();
+                                    const s=scene.getBoundingClientRect();
+                                    const x=parseFloat(pin.style.left)/100;
+                                    const y=parseFloat(pin.style.top)/100;
+                                    return {
+                                        hitWidth:r.width, iconWidth:a.width,
+                                        errorX:Math.abs(r.left+r.width/2-(s.left+s.width*x)),
+                                        errorY:Math.abs(r.top+r.height/2-(s.top+s.height*y))
+                                    };
+                                }""")
+                            before=marker_geometry()
+                            check(before is not None, f"{size}/{theme}: public atlas pins unavailable")
+                            if before is not None:
+                                page.locator('#atlas-zoom-in').click()
+                                page.locator('#atlas-zoom-in').click()
+                                page.locator('#atlas-zoom-in').click()
+                                after=marker_geometry()
+                                check(after is not None and after["iconWidth"] < before["iconWidth"] * .82,
+                                      f"{size}/{theme}: map marker emblem did not shrink as zoom increased")
+                                check(after is not None and abs(after["hitWidth"]-before["hitWidth"]) < 1.2,
+                                      f"{size}/{theme}: map marker tap target changed size with zoom")
+                                for frame,label in ((before,'fit'),(after,'zoomed')):
+                                    if frame is not None:
+                                        check(frame["errorX"] < 1.5 and frame["errorY"] < 1.5,
+                                              f"{size}/{theme}: {label} marker drifted from mapped coordinates: {frame}")
                         if name == "gallery":
                             check(page.locator(".gallery-card").count() > 0,
                                   f"{size}/{theme}: gallery artwork absent")
