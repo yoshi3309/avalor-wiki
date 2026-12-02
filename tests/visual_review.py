@@ -202,15 +202,14 @@ def main():
                                 page.locator('#atlas-zoom-in').click()
                                 page.locator('#atlas-zoom-in').click()
                                 page.locator('#atlas-zoom-in').click()
-                                # The emblem has a 160ms CSS resize transition.
-                                # Measure the settled geometry, not an in-flight frame
-                                # immediately after the zoom control is clicked.
-                                page.locator('.atlas-pin-symbol').first.evaluate("""(el) =>
-                                    Promise.all(el.getAnimations().map(animation =>
-                                        animation.finished.catch(() => {})))""")
                                 after=marker_geometry()
-                                check(after is not None and after["iconWidth"] < before["iconWidth"] * .82,
-                                      f"{size}/{theme}: map marker emblem did not shrink as zoom increased")
+                                check(after is not None and before["iconWidth"] * .85 < after["iconWidth"] < before["iconWidth"] * .97,
+                                      f"{size}/{theme}: map marker should shrink gently without becoming tiny")
+                                check(after is not None and after["iconWidth"] >= 20.5,
+                                      f"{size}/{theme}: map marker too small to read")
+                                check(page.locator('.atlas-pin-symbol svg').count() == 0
+                                      and page.locator('.atlas-pin-symbol').first.evaluate('(el) => el.tagName.toLowerCase()') == 'svg',
+                                      f"{size}/{theme}: expected crisp inline SVG markers")
                                 check(after is not None and abs(after["hitWidth"]-before["hitWidth"]) < 1.2,
                                       f"{size}/{theme}: map marker tap target changed size with zoom")
                                 for frame,label in ((before,'fit'),(after,'zoomed')):
