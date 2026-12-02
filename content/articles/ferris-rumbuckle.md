@@ -1,29 +1,40 @@
 ---
 title: Ferris Rumbuckle
 subtitle: The Hunter Who Went Anyway
-summary: A curious and frequently frightened gnome hunter from Tumbledown,
-  raised in a leatherworker's household after his ranger parents died defending
-  their village, who now follows the trail of a headless rider.
+summary: A curious, often frightened forest-gnome hunter, husband to Kindle
+  and father of four, who pursues the Dullahan that twice threatened Tumbledown
+  while determined to return alive to the family he loves.
 category: People & Legends
 image: /assets/uploads/ferris-rumbuckle.png
 entry: BIO.064
 era: Undated travels
 facts: |-
   Name: Ferris Rumbuckle
-  Ancestry: Gnome
+  Ancestry: Forest gnome
+  Age: Twenty-seven (character reference; exact campaign dates remain open)
+  Height: Three feet, two inches
   Home: Tumbledown, at the Forest of the Fey's border in Avalor
+  Husband: Kindle Tenderspark, blacksmith; the Tenderbuckle household
+  Sons: Rowan, Grayham, and twins Haize and Sylver
+  Parents-in-law: Sylvie, captain of Tumbledown's rangers; Hazel, tinkerer and artisan
   Parents: Rowena and Graham Rumbuckle, rangers of Tumbledown
   Grandfather: Thaddius Thimblewood, known as Pawpaw
   Grandmother: Winnifred, called Winnie; Ferris calls her Grams
   Skills: Tracking, hunting, wilderness survival, daggers and leatherworking
+  Fey guardian: Took, a peregrine-falcon-shaped Fey companion
+  Protective heirloom: A Moment More, an enchanted eyepatch made by Pawpaw and Grams
+  Birth tradition: The Cradle Tree of Tumbledown
   Affiliation: Hunters Guild
   Age at his parents' deaths: Eleven
   Age during the attack on Tumbledown: Seventeen
   Heirlooms: Rowena's repaired longbow; Graham's daggers
   Final gift from home: Protective leather made by Pawpaw
-  Pursuit: The headless rider who attacked Tumbledown
+  Pursuit: The same Dullahan who killed his parents and later attacked Tumbledown
+  Purpose: To protect his family and come home alive
 related: tumbledown,hunters-guild,wayword-sun,dead-marshes,planes-of-existence,forest-of-the-fey,mandu-durbar-marg,heyden-of-the-goldenfoot
-source: Creator-supplied Ferris Rumbuckle history, November 2026
+source: Creator-supplied Ferris Rumbuckle history and Ferris Rumbuckle &
+  the People of Tumbledown character-and-setting dossier, November 2026;
+  reconciled with approved public canon
 featured: false
 callouts:
   - type: reflection
@@ -60,7 +71,7 @@ Ferris was curious about almost everything and frightened of a surprising amount
 
 Sometimes he came back with a discovery. Sometimes he came back running. In those early years, he always came home.
 
-Tumbledown raised a child who was not especially large, not particularly fearless, and seldom content with an explanation that did not answer the next question. It also gave him four people whose lessons would remain with him long after he took to the road.
+Tumbledown raised a child who was not especially large, not particularly fearless, and seldom content with an explanation that did not answer the next question. Ferris, like his childhood companion Kindle, had first entered the world through the village's **Cradle Tree**. It also gave him four teachers whose lessons would remain with him long after he took to the road.
 
 ## The ranger and the leatherworker's daughter
 
@@ -86,13 +97,13 @@ There was a time when Ferris might have spent his life at the bench beside his g
 
 ## The rangers who did not return
 
-When Ferris was **eleven**, something dangerous was sighted in the forest near Tumbledown. The village's rangers set out to stop it before it could reach the settlement. **Rowena and Graham** went with them.
+When Ferris was **eleven**, the **Dullahan**, a headless rider mounted upon a black horse and attended by sickly green flame, threatened Tumbledown's sacred **Cradle Tree**. The village's rangers set out to defend the living grove before the danger could reach its people. **Rowena and Graham** went with them.
 
 Ferris had watched such departures before. His mother took her longbow, his father his daggers, and the rangers went where the village needed them. They had always come home.
 
 This time the survivors returned without them.
 
-Ferris remembered **Sylvie**, the lead ranger, appearing along the path, bloodied and accompanied by the equally battered leaders of the scouts and archers. Grams looked up from sweeping the workshop and let her broom fall. Pawpaw rose from his bench and hurried toward the door. The adults spoke in low voices, glancing at the boy as a blanketed bundle was placed before him.
+Ferris remembered **Sylvie**, Tumbledown's ranger captain and Kindle's mother, appearing along the path, bloodied and accompanied by the equally battered leaders of the scouts and archers. Her account named the headless rider, its black mount, and the unnatural green flame. Grams looked up from sweeping the workshop and let her broom fall. Pawpaw rose from his bench and hurried toward the door. The adults spoke in low voices, glancing at the boy as a blanketed bundle was placed before him.
 
 Sylvie put a hand upon his shoulder and told him she was sorry.
 
@@ -132,7 +143,7 @@ The weapon was not a replacement for Rowena, nor a promise that Ferris would fol
 
 Six years after his parents' deaths, when Ferris was **seventeen**, a terrible danger reached Tumbledown.
 
-A **headless rider** came upon a nightmarish horse, wielding an **ebony blade wrapped in unnatural green flame**. Its arrival brought the violence the village's rangers had spent years trying to keep beyond the woods.
+The **same Dullahan** who had killed his parents returned, riding a nightmarish black horse and wielding an **ebony blade wrapped in unnatural green flame**. This time the violence reached the homes the village's rangers had spent years trying to protect. The reason for the rider's repeated attacks remains unknown.
 
 Ferris was no longer the child who waited for others to return. He could track, hunt, shoot, and fight; he knew how to survive alone in the forest. Yet none of those abilities guaranteed he could stop the thing before him.
 
@@ -170,14 +181,54 @@ Ferris left with the equipment that joined his family's lives: his mother's rest
 
 It was not an assurance that he would come home. It was the care of someone who desperately wanted him to.
 
+## Kindle and the life beneath the workbench
+
+**Kindle Tenderspark** was Ferris's childhood best friend, and would become his husband. They were born on the same **Cradle Day**, in neighboring living cradles upon Tumbledown's sacred tree. Kindle was the son of **Sylvie**, captain of the village rangers, and **Hazel**, an inventive tinkerer and artisan. The two boys grew up between the paths of the forest and the shelter of Hazel's workshop, where they built a fort beneath her workbench and found trouble together in quantities their elders could rarely predict.
+
+Their friendship survived the loss of Ferris's parents. Kindle was close when words and consolations failed, and a mechanical bird he had made became associated with comfort in the difficult years that followed. They learned side by side under Sylvie's instruction: Ferris grew into the finer archer, while Kindle became the more capable blade fighter. Kindle also found his calling in the forge, turning Hazel's habit of making useful things into a love of blacksmithing. He was affectionate, mischievous, and quick-tempered in ways that could match Ferris's curiosity. Kindle called him **Ferry**; Ferris called Kindle **Kin**.
+
+In adolescence, friendship gave way to a love both had gradually begun to recognize. Kindle eventually fashioned **wooden rings with copper inlay**, concealing them in the mechanical bird while preparing to propose. The promises they made were not an escape from the lives they had known in Tumbledown. They were a decision to make a home together there.
+
+## The Tenderbuckle household
+
+Ferris and Kindle built the **Tenderbuckle** household and became fathers to **four living sons**: **Rowan**, **Grayham**, and the twins **Haize** and **Sylver**. Grayham honors Ferris's father Graham; the twins' names recall Hazel and Sylvie. Four gnomelings make an unusually large family by Tumbledown's custom, where one or two children are more typical. The exact years of the marriage and births are not established in the public record.
+
+The boys arrived through Tumbledown's **[[Tumbledown|Cradle Tree]]**, as Ferris and Kindle themselves had. Rowan's arrival followed an unexpected petition recognized by the Fey: while partnered on patrol in place of an absent ranger, the husbands had slipped away together near the grove, not realizing their private moment might be understood as asking for a child. The Fey guardian **Took** later arrived with a blank wooden charm to announce that their cradle was forming. Hazel delighted in the news. Sylvie, who knew what her patrolmen had been doing, was rather more suspicious.
+
+Cradle Day came without a predictable date. A jubilant **Menagerie** of Fey creatures emerged from the forest, drawing the village along the paths to the hidden grove. Ferris raced into Kindle's forge with news that their child was coming, carrying a shirt so the blacksmith would not meet his son bare-chested. They hurried to the tree with their families and neighbors, and the living cradle opened to reveal **Rowan**.
+
+Grams, Pawpaw, Sylvie and Hazel shared in the welcome. Took watched from above. Ferris placed his eyepatch beside his newborn son: a gift once made to help a grieving child was resting beside the next generation of his family.
+
+The family's travels later carried Ferris among Giants. Kindle refused to be separated from him with two very young sons at home, and traveled with **Rowan and infant Grayham**. Both boys were under two during that period. Their later journeys, the precise years of the twins' births, and the exact ordering of every adult milestone remain matters of chronology rather than grounds for inventing new dates.
+
+**The household is alive and intact.** Kindle has not been abducted, and Ferris's sons have not been orphaned by another invented tragedy. The danger of the hunt matters to Ferris precisely because the life awaiting him is real.
+
+## Took and the guardians of the cradle
+
+**Took** is a Fey guardian bonded to Ferris through Rowan's cradle, appearing as a real, gnome-sized **peregrine falcon**. He is not merely a summoned creature. He may vanish into the Feywild for weeks at a time, where time passes differently, and return with little sense of how long he has been away.
+
+Tumbledown's guardians arrive to announce a forming cradle, bearing a blank charm for the expectant parents. They guide the parents into the grove, where a shared family emblem is impressed upon the wood and hung upon the living branches. Ferris and Kindle's emblem shows a **mechanical bird perched on a sprouting branch**. A guardian bonds with the parent most likely to put themselves in danger, protecting the child by helping that parent survive. Sylvie, for example, is bonded to a gnome-scaled wolf whose name is not preserved.
+
+Took's companionship belongs to Ferris's life, but the precise combat abilities and summoning rules proposed for him are **not established by the public historical account**.
+
+## The eyepatch called A Moment More
+
+Ferris's plain cream-leather eyepatch, secured by a dark strap, is a family heirloom crafted by **Pawpaw** and enchanted with the help of **Grams**, a hedge witch whose hearthcraft is rooted in Tumbledown's Fey traditions. They gave it to him in the years after his parents' deaths, when he was struggling with his archery, so he might have a little more time to find his aim and protect himself.
+
+In Tumbledown, hedge witches know of a gift sometimes called **Moment to Think**: a brief suspension of time that permits preparation, not the completion of work that requires time to pass. Grams adapted that tradition into the eyepatch, remembered as **A Moment More**. The enchantment is a reminder of the care with which his grandparents raised him; the details of its proposed effects in combat remain subject to the campaign's rules and do not establish general magical practice across Avalor.
+
+It accompanied the bow Ferris repaired, the daggers he inherited, and the protective leather Pawpaw fashioned for the road. When Ferris removed it beside Rowan's cradle, the gesture said more about his journey than any tally of battles.
+
 ## The hunter who went anyway
 
 Ferris is counted among the **[[Hunters Guild]]**, a fellowship whose work often carries its members into dangerous places beyond reliable help. His story begins long before any guild commission: at a workshop bench, among half-understood forest signs, and in a village where curiosity and fear grew together.
 
-He is not remembered here as a hunter who conquered fear once and for all. The frightened boy remained part of the person who chose the woods. His curiosity could still lead him into trouble; his survival skills, leatherworking, and inherited weapons could help him meet it. His pursuit of the rider remained unfinished in the account of his departure.
+He is not remembered here as a hunter who conquered fear once and for all. The frightened boy remained part of the person who chose the woods. His curiosity could still lead him into trouble; his survival skills, leatherworking, and inherited weapons could help him meet it. His pursuit of the **Dullahan** continues with the knowledge that Kindle and their sons are waiting at home. Sylvie has sent him against the threat as one of her best rangers, a decision difficult for a family that has already paid dearly to protect Tumbledown.
 
 The guild's old lesson—that protecting others asks more than strength—had already become a personal truth for Ferris. He had watched the rangers go out and fail to return. Years later he had stood in their place and understood, at last, why people with everything to lose might refuse to run.
 
 His grandfather's farewell was not an oath, a blessing, or a promise of victory.
 
 It was a piece of leather made carefully enough to withstand the road.
+
+Ferris once wondered why his parents had not returned to him. Now he knows what it is to be the parent whose sons watch him leave. **He has to survive because he has to go home.**

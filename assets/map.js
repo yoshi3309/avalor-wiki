@@ -5,6 +5,9 @@
   if (!dataTag) return;
   const data = JSON.parse(dataTag.textContent);
   const WIDTH = 1448, HEIGHT = 1086;
+  // Zoom is relative to the map fitted in its viewport; this is not a pixel-perfect scale.
+  // Deep zoom enables precise landmark placement without changing approved coordinates.
+  const MAX_ZOOM = 12;
   const viewport = el('atlas-viewport'), scene = el('atlas-scene');
   const mapImage = el('atlas-image'), fallback = el('atlas-fallback');
   const pinsEl = el('atlas-pins'), listEl = el('atlas-location-list'), detail = el('atlas-detail');
@@ -12,6 +15,9 @@
   const editPanel = el('atlas-editor'), editToggle = el('atlas-edit-toggle');
   const editSelect = el('atlas-edit-location'), editOutput = el('atlas-edit-output');
   const copyButton = el('atlas-copy-position');
+  const coordinateX = el('atlas-coordinate-x'), coordinateY = el('atlas-coordinate-y');
+  const applyPositionButton = el('atlas-apply-position'), centerPositionButton = el('atlas-center-position');
+  const nudgeStep = el('atlas-nudge-step');
   const areaSelect = el('atlas-area'), areaButton = el('atlas-focus-area');
   const trailSelect = el('atlas-trail'), trailStatus = el('atlas-trail-status');
   const trailPrevious = el('atlas-trail-previous'), trailNext = el('atlas-trail-next'), trailClear = el('atlas-trail-clear');
@@ -70,14 +76,14 @@
     applyTransform();
   }
   function zoomAt(multiplier,centerX,centerY) {
-    const next = clamp(view.zoom*multiplier,1,5);
+    const next = clamp(view.zoom*multiplier,1,MAX_ZOOM);
     if (next===view.zoom) return;
     const localX=(centerX-view.x)/view.scale, localY=(centerY-view.y)/view.scale;
     view.zoom=next;view.scale=fit()*view.zoom;
     view.x=centerX-localX*view.scale;view.y=centerY-localY*view.scale;
     applyTransform();
   }
-  function focus(loc, targetZoom=1.5) {
+  function focus(loc, targetZoom=2.5) {
     if (!loc || !loc.placed) return;
     if (view.zoom < targetZoom) { view.zoom=targetZoom;view.scale=fit()*view.zoom; }
     view.x=viewport.clientWidth/2-pxFor(loc.x,WIDTH)*view.scale;
@@ -156,6 +162,32 @@
     const nested=subplaces ? `<section class="atlas-subplaces"><strong>WITHIN THIS LOCATION</strong><div>${subplaces}</div></section>` : '';
     detail.innerHTML=`<div class="atlas-detail-tag">${escape(types[loc.type]||'Location')}</div><h3>${escape(loc.name)}</h3>${status}<p>${escape(loc.description)}</p>${action}${nested}`;
   }
+  // Always surface the existing stored coordinates for correction; never
+  // auto-save an editing preview back to the public source.
+  function syncPositionFields(loc) {
+    if (!coordinateX || !coordinateY) return;
+    coordinateX.value = loc && loc.placed ? Number(loc.x).toFixed(3) : '';
+    coordinateY.value = loc && loc.placed ? Number(loc.y).toFixed(3) : '';
+    if (centerPositionButton) centerPositionButton.disabled = !(loc && loc.placed);
+    if (copyButton) copyButton.disabled = !(loc && loc.placed && state.editing);
+    if (loc && loc.placed && state.editing) state.position = {id:loc.id,x:loc.x,y:loc.y};
+  }
+  function previewPosition(x,y) {
+    const loc = find(state.placing);
+    if (!state.editing || !loc || !Number.isFinite(x) || !Number.isFinite(y) ||
+        x < 0 || x > 100 || y < 0 || y > 100) {
+      editOutput.textContent = 'Enter valid X and Y values between 0 and 100.';
+      return false;
+    }
+    loc.x = Number(x.toFixed(3)); loc.y = Number(y.toFixed(3));
+    loc.placed = true; loc.provisional = true;
+    state.selected = loc.id;
+    state.position = {id:loc.id,x:loc.x,y:loc.y};
+    syncPositionFields(loc);
+    renderPins();renderList();updateDetails();renderPlacementTray();
+    editOutput.textContent = loc.name+' — X: '+loc.x+'% · Y: '+loc.y+'%. LOCAL PREVIEW ONLY. Copy both values to Pages CMS and Save to publish.';
+    return true;
+  }
   function select(id,shouldFocus=true) {
     if (!find(id) || (!state.editing && !isPublic(find(id)))) return;
     state.selected=id;
@@ -166,10 +198,11 @@
       editSelect.value=id;
       state.position=null;
       copyButton.disabled=true;
-      editOutput.textContent='Positioning '+find(id).name+'. Click the correct point on the map. This is a preview only; copy X/Y to Pages CMS to save.';
+      editOutput.textContent='Positioning '+find(id).name+'. Use the map or coordinate controls. Copy X/Y to Pages CMS to save.';
     }
     document.querySelectorAll('.atlas-pin').forEach(node=>node.classList.toggle('is-selected',node.dataset.id===id));
     renderList();updateDetails();renderPlacementTray();
+    if (state.editing) syncPositionFields(find(id));
     if(shouldFocus && find(id).placed)focus(find(id));
     const url=new URL(window.location.href);url.searchParams.set('place',id);
     history.replaceState(null,'',url.pathname+url.search+url.hash);
@@ -184,7 +217,7 @@
       btn.style.left=loc.x+'%';btn.style.top=loc.y+'%';
       btn.setAttribute('aria-label',loc.name+(loc.provisional?' (approximate location)':''));
       btn.innerHTML=`<span class="atlas-pin-symbol" aria-hidden="true">${icons[loc.type]||'✦'}</span><span class="atlas-pin-label">${escape(loc.name)}</span>`;
-      btn.addEventListener('click',event=>{event.stopPropagation();select(loc.id)});
+      btn.addEventListener('click',event=>{event.stopPropagation();if(!state.ignoreClick)select(loc.id)});
       pinsEl.append(btn);
     });
   }
@@ -258,23 +291,78 @@
     applyTransform();
   });
 
-  // Click once to position a selected draft; only an actual drag pans the map.
-  // Avoid pointer-capture: it can prevent the browser from dispatching clicks
-  // normally when mouse-down and mouse-up occur over different descendants.
+  // Keep mouse drag-to-pan, and add anchored two-finger pinch-to-zoom on touch.
+  // The map, pins and coordinate picker all share the same scene transform.
+  // A gesture never commits a placement, and only a distinct tap does.
+  const pointers = new Map();
+  let pinch = null;
   state.drag=null;state.ignoreClick=false;
+  const relativePoint = e => {
+    const rect=viewport.getBoundingClientRect();
+    return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+  };
+  const between = (a,b) => ({
+    x:(a.x+b.x)/2,
+    y:(a.y+b.y)/2,
+    distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))
+  });
   viewport.addEventListener('pointerdown',e=>{
-    if(e.button!==0||e.target.closest('.atlas-placement-tray, .atlas-pin'))return;
-    state.drag={x:e.clientX,y:e.clientY,panX:view.x,panY:view.y,dragged:false};
-    state.ignoreClick=false;
+    if((e.pointerType==='mouse'&&e.button!==0)||e.target.closest('.atlas-placement-tray'))return;
+    pointers.set(e.pointerId,relativePoint(e));
+    if(pointers.size===2){
+      const [a,b]=Array.from(pointers.values()),mid=between(a,b);
+      pinch={
+        distance:mid.distance,
+        zoom:view.zoom,
+        mapX:(mid.x-view.x)/view.scale,
+        mapY:(mid.y-view.y)/view.scale
+      };
+      state.drag=null;
+      state.ignoreClick=true;
+      // Capture only a genuine pinch. Normal taps must keep native click events,
+      // including choosing a location in the editor.
+      for(const id of pointers.keys()){
+        try{viewport.setPointerCapture(id)}catch(_){/* browser may have ended this pointer */}
+      }
+    }else if(pointers.size===1){
+      state.ignoreClick=false;
+      if(!e.target.closest('.atlas-pin'))
+        state.drag={x:e.clientX,y:e.clientY,panX:view.x,panY:view.y,dragged:false};
+    }
   });
   viewport.addEventListener('pointermove',e=>{
-    if(!state.drag)return;
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,relativePoint(e));
+    if(pinch&&pointers.size>=2){
+      const [a,b]=Array.from(pointers.values()),mid=between(a,b);
+      view.zoom=clamp(pinch.zoom*mid.distance/pinch.distance,1,MAX_ZOOM);
+      view.scale=fit()*view.zoom;
+      view.x=mid.x-pinch.mapX*view.scale;
+      view.y=mid.y-pinch.mapY*view.scale;
+      state.ignoreClick=true;
+      applyTransform();
+      return;
+    }
+    if(!state.drag||pointers.size!==1)return;
     const dx=e.clientX-state.drag.x,dy=e.clientY-state.drag.y;
     if(Math.hypot(dx,dy)>7)state.drag.dragged=true;
-    if(state.drag.dragged){state.ignoreClick=true;view.x=state.drag.panX+dx;view.y=state.drag.panY+dy;applyTransform();}
+    if(state.drag.dragged){
+      state.ignoreClick=true;
+      view.x=state.drag.panX+dx;view.y=state.drag.panY+dy;applyTransform();
+    }
   });
-  viewport.addEventListener('pointerup',()=>{state.drag=null});
-  viewport.addEventListener('pointercancel',()=>{state.drag=null;state.ignoreClick=true});
+  const endPointer=e=>{
+    pointers.delete(e.pointerId);
+    if(pinch){
+      // Do not turn the remaining finger into an accidental click or drag.
+      state.ignoreClick=true;
+      pinch=null;
+    }
+    state.drag=null;
+  };
+  viewport.addEventListener('pointerup',endPointer);
+  viewport.addEventListener('pointercancel',e=>{endPointer(e);state.ignoreClick=true});
+  viewport.addEventListener('lostpointercapture',endPointer);
   viewport.addEventListener('click',e=>{
     if(!state.editing||!state.placing||state.ignoreClick||e.target.closest('.atlas-placement-tray, .atlas-pin'))return;
     const loc=find(state.placing);
@@ -284,13 +372,8 @@
     const x=(e.clientX-rect.left)/rect.width*100;
     const y=(e.clientY-rect.top)/rect.height*100;
     if(x<0||x>100||y<0||y>100){editOutput.textContent='Click within the illustrated map.';return}
-    loc.x=Number(x.toFixed(2));loc.y=Number(y.toFixed(2));
-    loc.placed=true;loc.provisional=true;
-    select(loc.id,false);
-    state.position={id:loc.id,x:loc.x,y:loc.y};
-    renderPins();
-    editOutput.textContent=loc.name+' — X: '+loc.x+'% · Y: '+loc.y+'%. PREVIEW PIN VISIBLE. Copy to Pages CMS, enable Show marker to players, untick Provisional, then Save.';
-    copyButton.disabled=false;
+    // Three-decimal percentages match the Keeper's Table positioning precision.
+    if (!previewPosition(x,y)) return;
     placementTray.classList.add('is-collapsed');
     placementToggle.setAttribute('aria-expanded','false');
     placementToggle.textContent='Show list';
@@ -315,9 +398,10 @@
       state.filter='all';state.query='';search.value='';
       document.querySelectorAll('#atlas-filters button').forEach(b=>{const active=b.dataset.filter==='all';b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active))});
       if(state.placing)select(state.placing,false);
-      editOutput.textContent='Select a place above and click its position on the map. This is only a preview until saved in Pages CMS.';
+      editOutput.textContent='Select a place and click the map or adjust X/Y below. This is only a preview until saved in Pages CMS.';
     }else{
       state.placing=null;state.position=null;copyButton.disabled=true;
+      if (coordinateX) coordinateX.value='';if (coordinateY) coordinateY.value='';
       if(!isPublic(find(state.selected)))state.selected=locations.find(isPublic)?.id||null;
       if(state.selected)updateDetails();
       placementTray?.classList.remove('is-collapsed');
@@ -328,7 +412,24 @@
     }
     refresh();
   });
-  editSelect.addEventListener('change',()=>{state.placing=editSelect.value;state.position=null;copyButton.disabled=true;select(state.placing,false);editOutput.textContent='Click the exact point on the map. Then copy X/Y into Pages CMS, enable Show marker to players, and save.'});
+  editSelect.addEventListener('change',()=>{
+    state.placing=editSelect.value;select(state.placing,false);
+    editOutput.textContent='Click the exact point, or adjust the X/Y fields and preview. Changes are local until saved in Pages CMS.';
+  });
+  applyPositionButton?.addEventListener('click',()=>{
+    const x=coordinateX.value.trim(),y=coordinateY.value.trim();
+    if (!x || !y) {editOutput.textContent='Enter both coordinates before previewing.';return;}
+    previewPosition(Number(x),Number(y));
+  });
+  centerPositionButton?.addEventListener('click',()=>{const loc=find(state.placing);if(loc?.placed)focus(loc,Math.max(view.zoom,3))});
+  document.querySelectorAll('[data-atlas-nudge]').forEach(button=>button.addEventListener('click',()=>{
+    const loc=find(state.placing);
+    if (!state.editing || !loc?.placed) {editOutput.textContent='First place this location on the map or enter its coordinates.';return;}
+    const step=Number(nudgeStep.value), direction=button.dataset.atlasNudge;
+    const dx=direction==='left'?-step:direction==='right'?step:0;
+    const dy=direction==='up'?-step:direction==='down'?step:0;
+    previewPosition(clamp(Number(loc.x)+dx,0,100),clamp(Number(loc.y)+dy,0,100));
+  }));
   copyButton.addEventListener('click',async()=>{
     if(!state.position)return;
     const loc=find(state.position.id);
