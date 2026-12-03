@@ -25,7 +25,8 @@ facts: |-
   Origin: Mudsteps, Rhys Quays, Renada
   Parents: Varis and Thia Shawe
   Childhood home: Vixen's Heart, Renada
-  Companion: Rodrigo the velociraptor
+  Age: 82 (Age of Ascendancy)
+  Companion: Rodrigo the velociraptor; nearly sixty years together
   Ancestral sword: Cid's Bane, formerly Lowkee's
   Paladin vigil: Ninety days at a tomb near the Black Stair
   Training: Heaven's Heart
@@ -39,6 +40,12 @@ source: Compendium II · Entries II.001–II.002; The Living Chronicle, Chapters
   (November 2026)
 featured: true
 illustrations:
+  - image: /assets/uploads/lavitz-and-rodrigo-in-golden-fields.png
+    alt: Lavitz gently rests his hand on Rodrigo's feathered head in a sunlit field.
+    caption: Rodrigo, Lavitz's lifelong companion, in a rare quiet moment away from the road and the court.
+    after: rodrigo-sixty-years-at-his-side
+    paragraph: 1
+    layout: wide
   - image: /assets/uploads/enchanted-tavern-adventurers-gathering.png
     alt: Fantasy illustration of adventurers gathered around a tavern table.
     caption: The fellowship at the heart of Lavitz's travels. Archival illustration
@@ -142,6 +149,32 @@ It was not the justice Thia deserved. Nor was it a perfect act of mercy: Lavitz 
 When he finally left Vixen's Heart, the family he had found there gave him a farewell worthy of a son. His first longsword he named **Thia's Lament**, and his dagger **Twig**, remembering the nickname his father had given him. Mother Kathra offered an unexpected gift of her own: a young **velociraptor named Rodrigo**.
 
 Rodrigo became Lavitz's faithful companion, affectionate with those he considered family and fiercely protective when they were threatened.
+
+## Rodrigo — sixty years at his side
+
+There are few living companions who remember Lavitz Shawe before he became a paladin, and fewer still who have stood beside him through almost every change in his life. **Rodrigo**, the velociraptor Mother Kathra gave him when he left Vixen's Heart, is one of them. Their bond began between a young drow setting out into the world and a young creature who would grow to regard him not merely as a protector, but as family.
+
+Rodrigo accompanied Lavitz to [[Heaven's Heart]], through the years of training that shaped his calling, and later onto the roads traveled by [[The Misfits]]. He was never simply an animal kept at camp. In dangerous country he watched their approaches; in combat he fought at their sides. More than once, a companion survived because Rodrigo reached a threat before anyone else could.
+
+### The raptor among the Misfits
+
+Rodrigo is considerably larger than the velociraptors ordinarily described by naturalists, approaching the imposing proportions of the great hunting reptiles of old adventure tales. His powerful frame is covered in a striking mixture of warm russet, ochre, cream, and dark blue-black plumage. Feathers rise along his head and neck, and the same rich coloration continues over his back and shoulders. His size alone gives strangers cause for caution; the intelligence with which he watches them is more unsettling still.
+
+He is fiercely loyal to Lavitz and intimidating toward those he does not know. Around the Misfits, however, his watchfulness gives way to a surprising playfulness. He seeks the company of [[Heureux]] and [[Amara]], who know his gentler temperament. He has also made a game of taking small belongings from [[svendyal-shadowwhisper|Sven]], as though the challenge of stealing from the most elusive member of the fellowship were an entertainment too good to resist. Sven's ability to recover his possessions has done little to discourage him.
+
+Rodrigo's remarkable intelligence has inspired competing explanations, but none has been established. His companions know him by his choices: the danger he recognizes, the affection he shows, and the mischievous games he invents. Whatever else he may be, he is not merely an obedient creature waiting for an instruction.
+
+### The battle meld
+
+Years of danger have given Lavitz and Rodrigo a nearly wordless understanding. A glance, the angle of a shield, or a shift in Lavitz's stance can be enough for Rodrigo to act. Where the paladin holds an enemy's attention, Rodrigo can move to its exposed side; where Rodrigo forces an opponent to turn, Lavitz is ready. Those who have fought beside them sometimes call this coordination their **battle meld**. The phrase describes what witnesses see, not a proven magical power.
+
+One remembered example comes from a raid on peaceful **Ferryman Village** by the notorious lizardfolk bandit **Darastrix** and his crew. As the Misfits fought to stop the attack, Darastrix attempted to strike Lavitz from behind. Rodrigo intercepted the bandit and brought him down before he could land the blow. The precise movements of that encounter have been embellished in retellings, but its central outcome is remembered clearly: Rodrigo saved Lavitz from an attack he could not see coming.
+
+### The oldest witness
+
+Nearly sixty years have passed since Rodrigo first entered Lavitz's life. For a creature of his kind, such longevity is extraordinary. Naturalists, druids, and arcane scholars might offer theories; none is known to account for it with certainty. Lavitz has not insisted upon an answer.
+
+Rodrigo knew him before the Misfits became celebrated heroes, before the defeat of [[Cid the Blood King]], and before the lion banner was placed upon his shoulders as Lord Marshal. He has known Lavitz in grief, in battle, in triumph, and in the quieter years of public duty. To outsiders he may be the formidable raptor beside Avalor's great paladin. To those who traveled with the Misfits, he is a companion in his own right. To Lavitz, he remains what he has always been: **Rodrigo**.
 
 ## Astronoph and Heaven's Heart
 
