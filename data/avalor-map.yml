@@ -8,8 +8,8 @@ locations:
   - id: tumbledown
     name: Tumbledown
     type: settlement
-    x: 40.275
-    y: 30.025
+    x: 40.539
+    y: 29.188
     description: >-
       Gnome woodland village near the southwestern edge of the Forest of the
       Fey, between Heaven's Heart and Lord Osmo's Tower, beside the nearby river
@@ -134,8 +134,8 @@ locations:
   - id: renada
     name: Renada
     type: settlement
-    x: 43.27
-    y: 58.66
+    x: 43.509
+    y: 58.648
     description: >-
       Royal capital of Avalor, on the River Rhys; home to the Great Citadel and
       royal court.
@@ -146,8 +146,8 @@ locations:
   - id: heavens-heart
     name: Heaven's Heart
     type: institution
-    x: 31.8
-    y: 30.24
+    x: 29.975
+    y: 29.293
     description: Sacred and scholarly settlement near the foot of the Spine of the World.
     article: heavens-heart
     related_places: cathedral-paladins,great-library-aldus-greystone
@@ -178,8 +178,8 @@ locations:
   - id: shammans-tower
     name: Shamman’s Tower
     type: institution
-    x: 83.18
-    y: 45.72
+    x: 83.376
+    y: 44.205
     description: >-
       Arcane institution off the eastern coast, revived by High Wizard Tel'Lora
       Ebbenflow.
@@ -252,8 +252,8 @@ locations:
   - id: great-fork-tower
     name: The Great Fork Tower
     type: institution
-    x: 41.154
-    y: 77.965
+    x: 41.424
+    y: 76.22
     description: Ancient defensive tower now used to train Avalor's standing army.
     article: great-fork-tower
     published: true
@@ -261,8 +261,8 @@ locations:
   - id: cove-city
     name: Cove City
     type: settlement
-    x: 24.119
-    y: 49.952
+    x: 24.378
+    y: 50.852
     description: >-
       A port of Avalor connected to the King's Road and the kingdom's inland
       commercial routes.
@@ -272,8 +272,8 @@ locations:
   - id: tinsel
     name: Tinsel
     type: settlement
-    x: 27.04
-    y: 51.98
+    x: 26.59
+    y: 52.147
     description: >-
       A coastal port linked to the King's Road and the wider Avalorian trade
       network.
@@ -345,8 +345,8 @@ locations:
   - id: briyans-autumn
     name: Briyan's Autumn
     type: settlement
-    x: 72.44
-    y: 56.46
+    x: 72.902
+    y: 54.634
     description: >-
       Heavily fortified city near the Forest of the Westfold, governed by
       Cassian Veyran in the Eastern Reach.
@@ -387,8 +387,8 @@ locations:
   - id: port-orange
     name: Port Orange
     type: settlement
-    x: 55.7
-    y: 79.84
+    x: 55.584
+    y: 78.207
     description: >-
       Cosmopolitan trade harbor originally built as Fort Orange during the war
       against Lord Osmo.
@@ -418,8 +418,8 @@ locations:
   - id: taveras
     name: Taveras
     type: settlement
-    x: 47.49
-    y: 71.98
+    x: 48.662
+    y: 71.454
     description: Cultural city on the River Rhys with the Great Opera House and Bard Guild.
     article: taveras
     published: true
