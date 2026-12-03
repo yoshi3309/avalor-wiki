@@ -55,6 +55,17 @@
   let view = {zoom:1, scale:1, x:0, y:0};
   let state = {filter:'all', query:'', selected:null, editing:false, placing:null, position:null, pointer:null};
   const icons = {settlement:'⌂', region:'✦', water:'≈', historic:'⚔︎', institution:'♜'};
+  // Scalable outlines replace the old font glyphs only on the chart pins.
+  // SVG strokes remain crisp at fractional zoom and on high-DPI displays.
+  // The side list retains its familiar typographic collection symbols.
+  const pinShapes = {
+    settlement:'<path d="M8.5 16 L16 9 L23.5 16 M11 14 V23 H21 V14 M14.5 23 V18 H17.5 V23"/>',
+    region:'<path d="M16 8 L18.25 13.75 L24 16 L18.25 18.25 L16 24 L13.75 18.25 L8 16 L13.75 13.75 Z"/>',
+    water:'<path d="M8 12 Q12 8.5 16 12 T24 12 M8 17 Q12 13.5 16 17 T24 17 M8 22 Q12 18.5 16 22 T24 22"/>',
+    historic:'<path d="M10.5 10.5 L21.5 21.5 M21.5 10.5 L10.5 21.5 M8.5 8.5 L12 12 M20 20 L23.5 23.5 M20 12 L23.5 8.5 M8.5 23.5 L12 20"/>',
+    institution:'<path d="M10.5 23 H21.5 M12 23 V14 H20 V23 M11 14 H21 M12 14 V9 H14.5 V11 H17.5 V9 H20 V14"/>'
+  };
+  const pinArt = type => `<svg class="atlas-pin-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="atlas-pin-disc" cx="16" cy="16" r="14"/><g class="atlas-pin-art">${pinShapes[type]||pinShapes.region}</g></svg>`;
   const types = {settlement:'Settlement',region:'Region',water:'Waterway or sea',historic:'Historic site',institution:'Institution'};
   const escape = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
@@ -67,11 +78,14 @@
     view.x = w <= viewport.clientWidth ? (viewport.clientWidth-w)/2 : clamp(view.x,viewport.clientWidth-w,0);
     view.y = h <= viewport.clientHeight ? (viewport.clientHeight-h)/2 : clamp(view.y,viewport.clientHeight-h,0);
     scene.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.scale})`;
-    // Pins live inside the zoomed scene, so counter-scale their hit targets.
-    // The visible emblem shrinks further as map detail increases. Both CSS
-    // transforms are centered on the marker's true X/Y anchor.
+    // Keep the 44px tap target in screen pixels. Ease the actual vector
+    // emblem from 29px at fit to 24px around 300% and never below 21px,
+    // while the illustrated map continues to zoom underneath.
+    // Width/height are used instead of fractional glyph transforms to keep
+    // the border and category artwork sharp even at 12x magnification.
     pinsEl.style.setProperty('--atlas-pin-counter-scale', String(1 / view.scale));
-    pinsEl.style.setProperty('--atlas-pin-symbol-scale', String(Math.max(0.42, Math.pow(view.zoom, -0.45))));
+    const markerSize = Math.max(21, 29 - 3 * Math.log2(view.zoom));
+    pinsEl.style.setProperty('--atlas-pin-visible-size', markerSize.toFixed(2) + 'px');
     readout.textContent = Math.round(view.zoom*100)+'%';
   }
   function reset() {
@@ -224,7 +238,7 @@
       btn.tabIndex=state.editing?-1:0;
       btn.style.left=loc.x+'%';btn.style.top=loc.y+'%';
       btn.setAttribute('aria-label',loc.name+(loc.provisional?' (approximate location)':''));
-      btn.innerHTML=`<span class="atlas-pin-symbol" aria-hidden="true">${icons[loc.type]||'✦'}</span><span class="atlas-pin-label">${escape(loc.name)}</span>`;
+      btn.innerHTML=`${pinArt(loc.type)}<span class="atlas-pin-label">${escape(loc.name)}</span>`;
       btn.addEventListener('click',event=>{event.stopPropagation();if(!state.ignoreClick)select(loc.id)});
       pinsEl.append(btn);
     });
