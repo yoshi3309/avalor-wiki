@@ -47,6 +47,35 @@ Sign in to [Pages CMS](https://app.pagescms.org/), open **yoshi3309/avalor-wiki*
 - **Historical and comparison datasets:** Source-controlled YAML under data/ requires valid public article IDs and, where applicable, verified chapter anchors.
 
 
+## NotebookLM: complete public source edition
+
+Adding only the Archive Home URL to NotebookLM does **not** import linked biographies.
+The build now publishes five **text-only, public-lore-only** source pages at
+[`/notebooklm/`](https://yoshi3309.github.io/avalor-wiki/notebooklm/),
+one for each encyclopedia collection:
+
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/people-legends/`
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/kingdoms-places/`
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/organizations-factions/`
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/history-chronicles/`
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/faith-magic-cosmology/`
+
+In NotebookLM, use **Add source → Website** for each of these five URLs.
+If a very long category cannot be imported as one URL, use the individual
+published biography URL or a smaller curated source instead. The export
+does not guarantee search-engine indexing, and does not require Google to
+index each article for NotebookLM to read the supplied source URL.
+
+Each edition includes article headings and original canonical URLs, is
+regenerated from the **published public search index** during each build,
+and is marked `noindex` to prevent duplicated content in search engines.
+It does not include secret Keeper notes, private histories or unpublished drafts.
+
+The ordinary encyclopedia already has per-article canonical URLs and a
+generated sitemap plus `robots.txt`. Search engines decide when or whether
+to index them. The site's sitemap is at
+`https://yoshi3309.github.io/avalor-wiki/sitemap.xml`.
+
 ## Preview locally
 
 Requires Python 3.12. Install the requirements from requirements.txt, build with Python, then serve _site with any static HTTP server. Example commands:
