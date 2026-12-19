@@ -45,6 +45,36 @@ assert 'http-equiv="refresh"' in legacy_place
 assert '../../articles/tumbledown/' in legacy_place
 assert 'name="robots" content="noindex"' in legacy_place
 
+# NotebookLM compilation: public article text, category completeness, no duplicate indexing.
+import re
+import html as html_library
+source_index=json.loads((SITE/'search-index.json').read_text(encoding='utf-8'))
+public_articles=[a for a in source_index if a['type']=='article']
+notebook_groups={
+    'kingdoms-places':'Kingdoms & Places',
+    'people-legends':'People & Legends',
+    'organizations-factions':'Organizations & Factions',
+    'history-chronicles':'History & Chronicles',
+    'faith-magic-cosmology':'Faith, Magic & Cosmology',
+}
+assert (SITE/'notebooklm'/'index.html').is_file()
+found=set()
+for group, category in notebook_groups.items():
+    compiled=(SITE/'notebooklm'/group/'index.html').read_text(encoding='utf-8')
+    assert 'name="robots" content="noindex,follow"' in compiled
+    assert '<main>' in compiled and '</main>' in compiled
+    expected=[a for a in public_articles if a['category']==category]
+    assert expected, group
+    for article in expected:
+        slug=article['slug']
+        assert ('id="'+slug+'"') in compiled, (group, slug)
+        assert 'https://yoshi3309.github.io/avalor-wiki/articles/'+slug+'/' in compiled
+        assert slug not in found, slug
+        found.add(slug)
+assert found=={a['slug'] for a in public_articles}, 'NotebookLM missing articles'
+assert 'Lavitz Shawe' in (SITE/'notebooklm'/'people-legends'/'index.html').read_text(encoding='utf-8')
+assert all('/notebooklm/' not in u for u in urls), 'Duplicate text export must not be indexed'
+
 robots=(SITE/'robots.txt').read_text(encoding='utf-8')
 assert 'Sitemap: '+BASE+'sitemap.xml' in robots
 assert 'User-agent: *' in robots

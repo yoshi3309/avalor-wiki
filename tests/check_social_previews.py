@@ -27,10 +27,10 @@ seen=set()
 for page in public_pages:
     html=page.read_text(encoding='utf-8')
     # Utility fallbacks deliberately excluded from search engines need no social card.
-    if 'http-equiv="refresh"' in html or '<meta name="robots" content="noindex">' in html:
-        continue
     parser=Head();parser.feed(html)
     tags=parser.meta
+    if 'http-equiv="refresh"' in html or 'noindex' in {token.strip().lower() for token in tags.get('robots','').split(',')}:
+        continue
     for name in ('description','og:title','og:description','og:url','og:site_name','og:type',
                  'og:image','og:image:secure_url','og:image:width','og:image:height',
                  'og:image:type','og:image:alt','twitter:card','twitter:title',
