@@ -21,6 +21,7 @@ from media_optimization import generate_media
 from site_media_delivery import publish_optimized_media
 from social_cards import card as social_card
 from site_quality import write_sitemap, audit_site
+from notebooklm_export import write_notebooklm_sources
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 ROOT = Path(__file__).resolve().parent
@@ -1480,6 +1481,8 @@ for old_slug, rule in MERGES.items():
         'body': ''
     })
 (PUBLIC/'search-index.json').write_text(json.dumps(index,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+# Plain-text public archive compilations for NotebookLM; no private Keeper material.
+NOTEBOOKLM_RESULT = write_notebooklm_sources(PUBLIC, SITE_URL, CATEGORIES)
 # All rendered references must be generated before optimized media packaging.
 # Keep original uploads in Git for CMS editing, but ship only lightweight
 # variants to GitHub Pages (except the detailed official map).
