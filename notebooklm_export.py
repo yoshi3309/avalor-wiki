@@ -57,8 +57,8 @@ def write_notebooklm_sources(site: Path, base: str, categories: list[dict]) -> d
             source_text = _plain_wikilinks(article["body"])
             # Keep readable descriptions while removing media and external links.
             # The original canonical URL above remains the citation destination.
-            source_text = re.sub(r"!\\[([^\\]]*)\\]\\([^)]+\\)", r"\\1", source_text)
-            source_text = re.sub(r"\\[([^\\]]+)\\]\\([^)]+\\)", r"\\1", source_text)
+            source_text = re.sub(r'!\[([^\]]*)\]\([^)]+\)', r'\1', source_text)
+            source_text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', source_text)
             body = md(source_text)
             sections.append(
                 '<section class="archive-record" id="' + html.escape(article_slug, quote=True) + '">'
