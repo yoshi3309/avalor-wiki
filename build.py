@@ -20,6 +20,7 @@ from public_references import public_sources
 from media_optimization import generate_media
 from site_media_delivery import publish_optimized_media
 from social_cards import card as social_card
+from podcast import load_podcast, SERIES as PODCAST_SERIES
 from site_quality import write_sitemap, audit_site
 from notebooklm_export import write_notebooklm_sources
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -1144,6 +1145,13 @@ for n,issue in enumerate(sorted(GAZETTE_ISSUES,key=lambda x:(x['date'],x['id']))
     issue['issue_number']=n
 GAZETTE_ISSUES.sort(key=lambda x:(x['date'],x['id']),reverse=True)
 
+# The public listening library is independent of the article-only encyclopedia export.
+PODCAST, PODCAST_EPISODES = load_podcast(ROOT, BY_SLUG)
+PODCAST_BY_ARTICLE = {}
+for episode in PODCAST_EPISODES:
+    for record in episode['related']:
+        PODCAST_BY_ARTICLE.setdefault(record['slug'], []).append(episode)
+
 # The main entrance uses an editor-controlled illustration.
 # Empty image keeps the original source-controlled skyline as a safe fallback.
 WELCOME_HERO_CONFIG=yaml.safe_load((ROOT/'data/welcome-hero.yml').read_text(encoding='utf-8')) or {}
@@ -1237,6 +1245,14 @@ def preview_subject(values):
         if issue:
             a=issue['dispatches'][0]['article']
             artwork=a.get('image_url') or (GALLERY_BY_ARTICLE.get(a['slug']) or [{}])[0].get('image')
+    elif kind == 'podcast':
+        label = 'Audio Documentary'
+        episode = values.get('episode')
+        if episode:
+            label = episode['series_label'] + (f" / EPISODE {episode['number']:02d}" if episode['number'] else '')
+            artwork = episode.get('cover') or None
+        else:
+            artwork = PODCAST.get('cover') or None
     elif kind == 'reading-desk':
         label = 'Personal Reading Desk'
     elif kind == 'all':
@@ -1266,7 +1282,7 @@ def render(template,path,depth=0,**kwargs):
         'social_image': urljoin(SITE_URL, preview),
         'social_description': ' '.join(summary.split())[:220],
         'social_image_alt': 'Archive-style preview for ' + title,
-        'social_type': 'article' if values['page_type'] in ('article','exhibits') and kwargs.get('exhibit') or values['page_type']=='article' else 'website'
+        'social_type': 'article' if values['page_type'] in ('article','exhibits') and kwargs.get('exhibit') or values['page_type']=='article' or values['page_type']=='podcast' and kwargs.get('episode') else 'website'
     })
     page.write_text(ENV.get_template(template).render(**values),encoding='utf-8')
 
@@ -1367,7 +1383,7 @@ for a in ALL:
             if key not in related_seen:
                 related.append(BY_SLUG[related_slug])
                 related_seen.add(key)
-    render('article.html',f'articles/{a["slug"]}/index.html',depth=2,page_type='article',title=a['title'],description=a['summary'],crumbs=a['title'],article=a,related=related,category_slug=category_slug,map_location=MAP_LINKS.get(a['slug']),reading_paths=JOURNEY_ARTICLE_STEPS.get(a['slug'], []),relationship_maps=RELATIONSHIP_BY_ARTICLE.get(a['slug'], []),web_connection=a['slug'] in CONNECTION_WEB_BY_ARTICLE,gallery_items=GALLERY_BY_ARTICLE.get(a['slug'], []),historical_exhibits=EXHIBITS_BY_ARTICLE.get(a['slug'], []),comparison_available=a['slug'] in COMPARISON_BY_SLUG)
+    render('article.html',f'articles/{a["slug"]}/index.html',depth=2,page_type='article',title=a['title'],description=a['summary'],crumbs=a['title'],article=a,related=related,category_slug=category_slug,map_location=MAP_LINKS.get(a['slug']),reading_paths=JOURNEY_ARTICLE_STEPS.get(a['slug'], []),relationship_maps=RELATIONSHIP_BY_ARTICLE.get(a['slug'], []),web_connection=a['slug'] in CONNECTION_WEB_BY_ARTICLE,gallery_items=GALLERY_BY_ARTICLE.get(a['slug'], []),historical_exhibits=EXHIBITS_BY_ARTICLE.get(a['slug'], []),comparison_available=a['slug'] in COMPARISON_BY_SLUG,podcast_episodes=PODCAST_BY_ARTICLE.get(a['slug'], []))
 # Keep all bookmarks to consolidated entries working with immediate, crawler-safe redirects.
 for old, rule in MERGES.items():
     target=f'../../articles/{rule["parent"]}/#{rule["section"]}'
@@ -1424,6 +1440,9 @@ render('gazette.html','gazette/index.html',depth=1,page_type='gazette',title='Th
 for issue in GAZETTE_ISSUES:
     render('gazette-issue.html',f'gazette/{issue["id"]}/index.html',depth=2,page_type='gazette',title=issue['title']+' · The Royal Gazette',description=issue['intro'],crumbs=issue['title'],gazette_issue=issue)
 
+render('podcast.html','podcast/index.html',depth=1,page_type='podcast',title=PODCAST['title'],crumbs='Podcast',description=PODCAST['description'],podcast=PODCAST,episodes=PODCAST_EPISODES,series=PODCAST_SERIES)
+for episode in PODCAST_EPISODES:
+    render('podcast-episode.html',f'podcast/{episode["id"]}/index.html',depth=2,page_type='podcast',title=episode['title']+' · '+PODCAST['title'],crumbs=episode['title'],description=episode['summary'],episode=episode,podcast=PODCAST)
 render('map.html','map/index.html',depth=1,page_type='map',title='The Cartographer\'s Table',crumbs='Interactive map',map=MAP,map_data=MAP_DATA,atlas_history_events=ATLAS_HISTORY_EVENTS,atlas_history_periods=PERIODS,atlas_history_count=len(ATLAS_HISTORY_LINKS))
 render('gallery.html','gallery/index.html',depth=1,page_type='gallery',title='Illustration Gallery',crumbs='Illustration Gallery',gallery_items=GALLERY_ITEMS,gallery_collections=GALLERY_COLLECTIONS,active_gallery_collection=None,gallery_data=GALLERY_ITEMS)
 for wing in GALLERY_COLLECTIONS:

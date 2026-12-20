@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "podcast-components.html" as pod %}
+{% block main %}
+<div class="content-container podcast-page">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{root}}">Archive Home</a><span>›</span><a href="{{root}}podcast/">Podcast</a><span>›</span><span>{{episode.title}}</span></nav>
+  <header class="podcast-hero podcast-episode-hero">
+    {{pod.cover(root, episode, podcast.title, 'podcast-show-art')}}
+    <div class="podcast-hero-copy">
+      <a href="{{root}}podcast/" class="podcast-eyebrow">{{episode.series_label}}</a>
+      <p class="podcast-meta">{{pod.meta(episode)}}</p>
+      <h1>{{episode.title}}</h1>
+      <p class="podcast-deck">{{episode.summary}}</p>
+      {{pod.player(root, episode)}}
+      <div class="podcast-share">
+        <button type="button" class="podcast-button" data-podcast-share hidden>Share episode</button>
+        <button type="button" class="podcast-button podcast-button-secondary" data-podcast-copy hidden>Copy link</button>
+        <p data-podcast-status role="status"></p>
+      </div>
+    </div>
+  </header>
+  {% if episode.notes %}<section class="podcast-section podcast-reading"><h2>About this episode</h2><p>{{episode.notes}}</p></section>{% endif %}
+  {% if episode.related %}
+  <section class="podcast-section" aria-labelledby="episode-records">
+    <h2 id="episode-records">Explore the related records</h2>
+    <div class="podcast-related">
+      {% for article in episode.related %}<a href="{{root}}articles/{{article.slug}}/"><span class="podcast-eyebrow">{{article.category}}</span><strong>{{article.title}}</strong><span>Read record</span></a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% if episode.transcript %}
+  <section class="podcast-section podcast-reading"><details class="podcast-transcript"><summary>Episode transcript</summary><div class="podcast-transcript-text">{{episode.transcript}}</div></details></section>
+  {% endif %}
+  <p class="podcast-back"><a class="podcast-text-link" href="{{root}}podcast/">Browse all episodes</a></p>
+</div>
+{% endblock %}

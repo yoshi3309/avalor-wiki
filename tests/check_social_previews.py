@@ -68,3 +68,11 @@ for relative, title in [
     assert title.casefold() in doc.meta['og:title'].casefold(),relative
     assert 'sandbox:' not in doc.meta['og:image']
 print('Discord social previews verified:',len(seen),'1200x630 cards and canonical Open Graph metadata.')
+
+
+# Exercise podcast publishing, both audio source types, cover previews, and escaped templates.
+import subprocess
+import sys
+subprocess.run([sys.executable, str(ROOT / "tests/check_podcast.py")], check=True)
+assert 'Podcast' in (SITE/'podcast/index.html').read_text(encoding='utf-8')
+assert 'href="./podcast/"' in (SITE/'index.html').read_text(encoding='utf-8')

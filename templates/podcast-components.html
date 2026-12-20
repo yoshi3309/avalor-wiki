@@ -1,0 +1,17 @@
+{% macro cover(root, item, show_title, class_name) -%}
+<div class="podcast-cover {{class_name}}">
+  {% if item.cover %}<img src="{{root}}{{item.cover}}" alt="{{item.cover_alt}}" loading="lazy" decoding="async">
+  {% else %}<div class="podcast-cover-fallback" aria-label="{{show_title}} cover"><img src="{{root}}assets/crest.svg" alt="" width="80" height="80"><span>{{show_title}}</span><small>ROYAL COMMISSION</small></div>{% endif %}
+</div>
+{%- endmacro %}
+{% macro meta(episode) -%}
+{{episode.series_label}}{% if episode.number %} · Ep. {{'%02d'|format(episode.number)}}{% endif %} · {{episode.date_display}} · {{episode.duration}}
+{%- endmacro %}
+{% macro player(root, episode) -%}
+<div class="podcast-player">
+  <audio controls preload="none" aria-label="Play {{episode.title}}" src="{% if not episode.external_audio %}{{root}}{% endif %}{{episode.audio}}">
+    Your browser does not support audio playback. <a href="{% if not episode.external_audio %}{{root}}{% endif %}{{episode.audio}}">Open the recording</a>.
+  </audio>
+  <a class="podcast-text-link" href="{% if not episode.external_audio %}{{root}}{% endif %}{{episode.audio}}"{% if not episode.external_audio %} download{% endif %}>{% if episode.external_audio %}Open audio file{% else %}Download recording{% endif %}</a>
+</div>
+{%- endmacro %}

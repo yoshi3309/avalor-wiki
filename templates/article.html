@@ -18,7 +18,7 @@
       <div class="end-ornament" aria-hidden="true">❦</div>
       {% if article.public_source %}<div class="source-note"><div class="kicker">ARCHIVAL REFERENCES</div><p>{{article.public_source}}</p></div>{% endif %}
     </div>
-    {% if reading_paths or web_connection or relationship_maps or comparison_available or gallery_items or historical_exhibits or related %}
+    {% if reading_paths or web_connection or relationship_maps or comparison_available or gallery_items or historical_exhibits or related or podcast_episodes %}
     <section class="article-explore" aria-labelledby="article-explore-title">
       <header class="article-explore-header">
         <div class="article-explore-kicker">THE ARCHIVIST'S ROUTES · BEYOND THIS RECORD</div>
@@ -107,6 +107,16 @@
       </section>
       {% endif %}
 
+      {% if podcast_episodes %}
+      <section class="article-explore-group" aria-labelledby="article-explore-podcast-title">
+        <h3 id="article-explore-podcast-title">Listen to the history</h3>
+        <div class="article-explore-action-grid">
+          {% for episode in podcast_episodes %}
+          <a class="article-explore-action" href="{{root}}podcast/{{episode.id}}/"><strong>{{episode.title}}</strong><span>{{episode.series_label}} · {{episode.duration}}</span></a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
       {% if related %}
       <section class="article-explore-group" aria-labelledby="article-explore-related-title">
         <h3 id="article-explore-related-title">Related records</h3>

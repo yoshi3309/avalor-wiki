@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "podcast-components.html" as pod %}
+{% block main %}
+<div class="content-container podcast-page">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{root}}">Archive Home</a><span>›</span><span>Podcast</span></nav>
+  <header class="podcast-hero">
+    {{pod.cover(root, podcast, podcast.title, 'podcast-show-art')}}
+    <div class="podcast-hero-copy">
+      <p class="podcast-eyebrow">ROYAL COMMISSION OF HISTORICAL INQUIRY</p>
+      <h1>{{podcast.title}}</h1>
+      <p class="podcast-deck">{{podcast.description}}</p>
+      {% if episodes %}<a class="podcast-button" href="#latest-episode">Listen to the latest episode</a>{% else %}<p class="podcast-soon">The first recordings are in preparation.</p>{% endif %}
+    </div>
+  </header>
+  {% if episodes %}
+    {% set latest = episodes[0] %}
+    <section class="podcast-section" id="latest-episode" aria-labelledby="latest-title">
+      <p class="podcast-eyebrow">LATEST RELEASE</p>
+      <article class="podcast-feature">
+        {{pod.cover(root, latest, podcast.title, 'podcast-feature-art')}}
+        <div>
+          <p class="podcast-meta">{{pod.meta(latest)}}</p>
+          <h2 id="latest-title"><a href="{{root}}podcast/{{latest.id}}/">{{latest.title}}</a></h2>
+          <p>{{latest.summary}}</p>
+          {{pod.player(root, latest)}}
+          <a class="podcast-text-link" href="{{root}}podcast/{{latest.id}}/">Episode details &amp; related records</a>
+        </div>
+      </article>
+    </section>
+    <section class="podcast-section" aria-labelledby="episode-library-heading">
+      <div class="podcast-section-heading">
+        <h2 id="episode-library-heading">Episode library</h2>
+        <label class="podcast-filter" hidden data-podcast-filter-label>Series
+          <select data-podcast-filter aria-controls="episode-list">
+            <option value="all">All series</option>
+            {% for key,label in series.items() %}{% if episodes|selectattr('series','equalto',key)|list %}<option value="{{key}}">{{label}}</option>{% endif %}{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div id="episode-list" class="podcast-grid">
+      {% for episode in episodes %}
+        <article class="podcast-card" data-podcast-series="{{episode.series}}">
+          <a href="{{root}}podcast/{{episode.id}}/" aria-label="Listen to {{episode.title}}">{{pod.cover(root, episode, podcast.title, 'podcast-card-art')}}</a>
+          <div class="podcast-card-copy">
+            <p class="podcast-meta">{{pod.meta(episode)}}</p>
+            <h3><a href="{{root}}podcast/{{episode.id}}/">{{episode.title}}</a></h3>
+            <p>{{episode.summary}}</p>
+            <a class="podcast-text-link" href="{{root}}podcast/{{episode.id}}/">Listen to episode</a>
+          </div>
+        </article>
+      {% endfor %}
+      </div>
+      <p class="podcast-meta" data-podcast-count role="status"></p>
+    </section>
+  {% else %}
+    <section class="podcast-section" aria-labelledby="podcast-series-heading">
+      <h2 id="podcast-series-heading">The series</h2>
+      <div class="podcast-series-grid">
+        <article><span class="podcast-series-mark" aria-hidden="true">◷</span><h3>The History of Avalor</h3><p>Follow the history of the realm through its eras, from the world before Avalor to the lives and decisions that shaped its legacy.</p></article>
+        <article><span class="podcast-series-mark" aria-hidden="true">♙</span><h3>Portraits</h3><p>Discover the people behind the history in dedicated documentary profiles, each exploring a life and its legacy.</p></article>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
