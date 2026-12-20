@@ -8,9 +8,14 @@ summary: >-
 category: People & Legends
 image: /assets/uploads/ko-trailseeker.png
 character_creator: Eric Astacio
-image_alt: Ko when he was a human child
-image_caption: Ko when he was a human child
-portrait_label: Ko as a human child
+image_alt: Ko Trailseeker
+image_caption: Created by Gilbert
+portrait_label: Ko Trailseeker
+portrait_variants:
+  - label: Ko when he was a human child
+    image: /assets/uploads/child-ko.png
+    alt: Ko when he was a human child
+    caption: Ko when he was a human child
 entry: BIO.073
 era: Age of Ascendancy
 facts: >-
