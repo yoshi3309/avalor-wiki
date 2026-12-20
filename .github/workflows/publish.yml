@@ -14,6 +14,7 @@ on:
       - "social_cards.py"
       - "podcast.py"
       - "site_quality.py"
+      - "site_media_delivery.py"
       - ".github/workflows/publish.yml"
   workflow_dispatch:
 permissions:
