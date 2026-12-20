@@ -16,7 +16,7 @@ facts: >-
   Includes: Kurt Reyginald, Captain Funkin, Inspector Sihnion, Quill, Mira,
   Nimbus, Nadja Akayrn, Blithe Ashenfall, Milos Digan, Ko Trailseeker,
   and Daki Kallista
-related: avalorian-forces,kel-maris,king-gradvum-frozenroar,queen-melmiri,the-misfits,hydra-temple-disaster,the-stalker,hunters-guild,malikeah,mera-ashenfall,mandu-durbar-marg,dead-marshes
+related: ko-trailseeker,avalorian-forces,kel-maris,king-gradvum-frozenroar,queen-melmiri,the-misfits,hydra-temple-disaster,the-stalker,hunters-guild,malikeah,mera-ashenfall,mandu-durbar-marg,dead-marshes
 source: Creator-approved Kel'Maris and Stalker/Hydra histories; Living
   Chronicle; Avalorian Forces and Queen Melmiri public records; creator-supplied Hunters Guild squad histories (November 2026)
 featured: false
@@ -77,7 +77,7 @@ Nadja leads the Twelve **as one of their own members**. The order trains with th
 
 **Blithe Ashenfall** is a **human fighter and Eldritch Knight**, the daughter of **[[Malikeah Ashenfall]]** and **[[Mera Ashenfall]]**. Raised among the Hunters Guild, she learned early that the family's dangerous work carries an obligation to those who undertake it. Practical, decisive, and difficult to sway once her judgment is formed, Blithe blends weapons and magic with a measured efficiency. She rarely allows emotion to interfere with the task immediately before her.
 
-Blithe leads a four-person hunting party consisting of **[[minor-heroes-and-allies#milos-digan|Milos Digan]]**, **[[minor-heroes-and-allies#ko-trailseeker|Ko Trailseeker]]**, and **[[minor-heroes-and-allies#daki-kallista|Daki Kallista]]**. She trusts them as family, weighing their safety alongside the demands of each mission. The party was believed to have disappeared somewhere within the **[[Dead Marshes]]**. Accounts of the group's later fate are incomplete, and no confirmed death is established for Blithe.
+Blithe leads a four-person hunting party consisting of **[[minor-heroes-and-allies#milos-digan|Milos Digan]]**, **[[ko-trailseeker|Ko Trailseeker]]**, and **[[minor-heroes-and-allies#daki-kallista|Daki Kallista]]**. She trusts them as family, weighing their safety alongside the demands of each mission. The party was believed to have disappeared somewhere within the **[[Dead Marshes]]**. Accounts of the group's later fate are incomplete, and no confirmed death is established for Blithe.
 
 ## Milos Digan
 
@@ -87,9 +87,7 @@ Milos served in **[[minor-heroes-and-allies#blithe-ashenfall|Blithe Ashenfall's]
 
 ## Ko Trailseeker
 
-**Ko Trailseeker** is a **dark-furred Tabaxi rogue and thief** with sharp grey eyes, quick reflexes, and a gift for passing unnoticed. A private and watchful hunter, he prefers the margins of a room or a concealed vantage point to the attention of a crowd. He served as the scout and observer of **[[minor-heroes-and-allies#blithe-ashenfall|Blithe Ashenfall's]]** squad, gathering information and recognizing dangers before the others stepped into view.
-
-Ko can seem aloof, though his silence often reflects a preference for observing rather than speaking. His fascination with shiny objects sometimes overcomes his caution and leads him into trouble. He is capable of drawing steel when necessary, but much of his usefulness comes from not needing to. Little is known of his life before joining the guild. Following the disappearance of Blithe's party in the **[[Dead Marshes]]**, **Ko's fate remained unknown**.
+**[[ko-trailseeker|Ko Trailseeker]]** is a dark-furred Tabaxi rogue and scout of Blithe Ashenfall's Hunters Guild party. Once a human boy, Ko was transformed into a cat and held captive by a hag alongside his twin sister Kona, who became a magpie. He escaped after being led to believe Kona had died, and later took on his upright Tabaxi form while surviving alone in the wilderness. He carries the deep-red **Scimitar of Spite**. Ko disappeared with Blithe's party in the **[[Dead Marshes]]**; his subsequent fate remains unconfirmed. **[[ko-trailseeker|Read his full biography.]]**
 
 ## Daki Kallista
 
