@@ -1,25 +1,46 @@
 ---
 title: Ko Trailseeker
 subtitle: The Cat Who Walked Away
-summary: Once a human boy enslaved by a hag alongside his twin sister Kona, Ko survived years as a cursed cat and emerged as a dark-furred Tabaxi scout of the Hunters Guild.
+summary: >-
+  Once a human boy enslaved by a hag alongside his twin sister Kona, Ko survived
+  years as a cursed cat and emerged as a dark-furred Tabaxi scout of the Hunters
+  Guild.
 category: People & Legends
+portrait_variants:
+  - label: Ko when he was a human child
+    image: /assets/uploads/child-ko.png
+    alt: Ko when he was a human child
 entry: BIO.073
 era: Age of Ascendancy
-facts: |-
+facts: >-
   Name: Ko Trailseeker
+
   Ancestry at birth: Human
+
   Present form: Dark-furred Tabaxi
+
   Eyes: Grey
+
   Calling: Rogue, thief, scout and hunter
+
   Affiliation: Hunters Guild
+
   Hunting party: Blithe Ashenfall, Milos Digan and Daki Kallista
+
   Twin sister: Kona, transformed into a black-and-white magpie; fate unconfirmed
+
   Childhood home: An unnamed village near the swamps
+
   Childhood captor: An unnamed hag
+
   Notable weapon: Scimitar of Spite, an enchanted deep-red blade
-  Last established account: Disappeared with Blithe's hunting party in the Dead Marshes; later fate unconfirmed
+
+  Last established account: Disappeared with Blithe's hunting party in the Dead
+  Marshes; later fate unconfirmed
 related: minor-heroes-and-allies,hunters-guild,malikeah,mera-ashenfall,dead-marshes,wayword-sun,mandu-durbar-marg
-source: Creator-supplied Ko Trailseeker player-character backstory (December 2026); earlier creator-approved Hunters Guild squad history (November 2026)
+source: >-
+  Creator-supplied Ko Trailseeker player-character backstory (December 2026);
+  earlier creator-approved Hunters Guild squad history (November 2026)
 featured: false
 highlight_sections:
   - section: the-house-that-seemed-to-forget
