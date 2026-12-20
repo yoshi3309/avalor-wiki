@@ -1,6 +1,8 @@
 """Build-time checks for responsive public artwork and preserved CMS sources."""
 from __future__ import annotations
 import json
+import sys
+from filecmp import cmp
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -69,8 +71,28 @@ assert delivery['originals_replaced'] >= 100,delivery
 assert delivery['bytes_excluded'] > 100_000_000,delivery
 assert delivery['published_site_bytes'] < 900_000_000,delivery
 # A few legacy extensionless uploads are retained until individually audited.
-assert delivery['remaining_originals']['count'] <= 5,delivery
-assert delivery['remaining_originals']['bytes'] < 15_000_000,delivery
+# Approved podcast audio is not an unoptimized image. Preserve the same
+# limits for every non-audio upload, including unknown file types.
+assert delivery['remaining_non_audio']['count'] <= 5,delivery
+assert delivery['remaining_non_audio']['bytes'] < 15_000_000,delivery
+sys.path.insert(0, str(ROOT))
+from podcast import AUDIO
+uploads = [p for p in (SITE/'assets/uploads').rglob('*') if p.is_file()]
+audio = [p for p in uploads if AUDIO.fullmatch(p.relative_to(SITE).as_posix())]
+non_audio = [p for p in uploads if p not in audio]
+assert delivery['remaining_non_audio'] == {
+    'count': len(non_audio), 'bytes': sum(p.stat().st_size for p in non_audio)
+}, delivery
+assert delivery['remaining_audio'] == {
+    'count': len(audio), 'bytes': sum(p.stat().st_size for p in audio)
+}, delivery
+for path in audio:
+    source = ROOT/path.relative_to(SITE)
+    assert source.is_file() and cmp(source, path, shallow=False), path
+for field in ('count', 'bytes'):
+    assert delivery['remaining_originals'][field] == (
+        delivery['remaining_audio'][field] + delivery['remaining_non_audio'][field]
+    ), delivery
 
 map_meta=items['assets/uploads/avalor-official-map.webp']
 assert map_meta['modal_original'], 'High-detail map must preserve original lightbox'

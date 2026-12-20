@@ -23,6 +23,72 @@ content:
         type: select
         options:
           values: ["right center", "center center", "left center"]
+  - name: podcast-settings
+    label: Podcast series settings
+    type: file
+    path: data/podcast.yml
+    format: yaml
+    fields:
+      - {name: title, label: Podcast name, type: string, required: true}
+      - {name: description, label: Public series description, type: text, required: true}
+      - name: cover
+        label: Series cover art
+        type: image
+        description: "Approved square artwork; the Archive crest is used when no cover is selected."
+        options:
+          categories: [image]
+          extensions: [jpg, jpeg, png, webp]
+          rename: safe
+      - {name: cover_alt, label: Cover image description (required when using art), type: string}
+  - name: podcast
+    label: Podcast episodes
+    type: collection
+    path: content/podcast
+    format: yaml
+    filename: "{id}.yml"
+    view:
+      primary: title
+      fields: [series, number, date, published]
+    fields:
+      - {name: id, label: Permanent episode URL slug, type: string, required: true, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"}
+      - {name: title, label: Episode title, type: string, required: true}
+      - name: series
+        label: Series
+        type: select
+        required: true
+        options:
+          values: [history, portraits, specials]
+      - {name: number, label: Episode number (required for history), type: number}
+      - {name: date, label: Release date YYYY-MM-DD, type: string, required: true}
+      - {name: duration, label: Actual runtime MM:SS or H:MM:SS, type: string, required: true}
+      - {name: summary, label: Public episode description and share preview, type: text, required: true}
+      - name: cover
+        label: Episode cover art
+        type: image
+        description: "Square artwork recommended. Leave blank to inherit the series cover."
+        options:
+          categories: [image]
+          extensions: [jpg, jpeg, png, webp]
+          rename: safe
+      - {name: cover_alt, label: Cover image description (required for custom cover), type: string}
+      - name: audio_file
+        label: Upload or select final audio file
+        type: file
+        description: "Upload only approved release audio. Everything uploaded here is public, even before publishing the episode record."
+        options:
+          path: assets/uploads/podcast
+          categories: [audio]
+          extensions: [mp3, m4a, ogg, opus, wav]
+          maxsize: 60MB
+          rename: safe
+      - {name: audio_url, label: Alternative public HTTPS audio URL, type: string, description: "Use instead of audio_file for large or externally hosted recordings. Must point directly to playable audio."}
+      - {name: notes, label: Public show notes (optional), type: text}
+      - {name: transcript, label: Approved transcript (optional), type: text}
+      - name: related
+        label: Related public article slugs
+        type: string
+        list: true
+      - {name: published, label: Publish approved episode, type: boolean, default: false, description: "A false value hides the rendered page, not the source in GitHub. Never save embargoed or Keeper-only content in this repository."}
   - name: gazette
     label: Royal Gazette issues
     type: collection
@@ -419,3 +485,4 @@ content:
           - name: provisional
             label: Mark position as provisional
             type: boolean
+

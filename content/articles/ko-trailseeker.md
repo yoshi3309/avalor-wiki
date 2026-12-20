@@ -3,7 +3,7 @@ title: Ko Trailseeker
 subtitle: The Cat Who Walked Away
 summary: Once a human boy enslaved by a hag alongside his twin sister Kona, Ko survived years as a cursed cat and emerged as a dark-furred Tabaxi scout of the Hunters Guild.
 category: People & Legends
-entry: BIO.065
+entry: BIO.073
 era: Age of Ascendancy
 facts: |-
   Name: Ko Trailseeker
@@ -31,7 +31,7 @@ highlight_sections:
 ---
 ## Before the curse
 
-Long before he was known as **Ko Trailseeker**, Ko was a human boy growing up with his twin sister, **Kona**, and their mother in a small village near the swamps. Their mother raised them alone; neither child knew their father. The twins were nearly inseparable, and they often wandered into nearby woods to forage for mushrooms, edible tubers and anything else that might help their household.
+Long before he was known as **Ko Trailseeker**, Ko was a human boy growing up with his twin sister, **Kona**, and their mother in a small village near the swamps. Their mother raised them alone; neither child knew their father. At around ten years of age, the nearly inseparable twins often wandered into nearby woods to forage for mushrooms, edible tubers and anything else that might help their household.
 
 On one such excursion, curiosity carried them farther than they had intended. The paths grew unfamiliar, the daylight faded and the children realized they were lost. An apparently kindly old woman found them near the swamp and offered a warm meal and a bed in her cottage. Grateful for shelter, they accepted.
 

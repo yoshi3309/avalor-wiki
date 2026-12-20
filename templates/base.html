@@ -60,6 +60,7 @@
 {% if page_type in ("timeline", "journeys") %}<link rel="stylesheet" href="{{root}}assets/history-editorial.css?v=phase4-history-1">{% endif %}
 {% if page_type in ("map", "gallery", "exhibits") %}<link rel="stylesheet" href="{{root}}assets/visual-collections-editorial.css?v=phase5-visual-1">{% endif %}
 {% if page_type in ("connections", "compare") %}<link rel="stylesheet" href="{{root}}assets/inquiry-editorial.css?v=phase6-inquiry-1">{% endif %}
+{% if page_type == "podcast" %}<link rel="stylesheet" href="{{root}}assets/podcast.css?v=1"><script defer src="{{root}}assets/podcast.js?v=1"></script>{% endif %}
 {% if page_type in ("gazette", "reading-desk") %}<link rel="stylesheet" href="{{root}}assets/edition-editorial.css?v=phase7-edition-1">{% endif %}
 {% if page_type == "home" %}<link rel="stylesheet" href="{{root}}assets/home-finale.css?v=phase8-finale-1">{% endif %}
 {% if page_type == "home" %}<link rel="stylesheet" href="{{root}}assets/home-polish.css?v=phase9-art-v1">{% endif %}
@@ -96,6 +97,7 @@
         <summary>Chronicle collections <span aria-hidden="true">⌄</span></summary>
         <div class="nav-subgroup-links"><a href="{{root}}gazette/">The Royal Gazette</a><a href="{{root}}journeys/">Reading journeys</a><a href="{{root}}exhibits/">Historical exhibits</a></div>
       </details>
+      <a class="nav-link {% if page_type=='podcast' %}active{% endif %}" href="{{root}}podcast/"{% if page_type=='podcast' and not episode %} aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">♪</span> Podcast</a>
       <a class="nav-link {% if page_type=='flight-library' %}active{% endif %}" href="{{root}}flight-library/"><span class="nav-icon">▤</span> Flight Library</a>
       <a class="nav-link {% if page_type=='map' %}active{% endif %}" href="{{root}}map/"><span class="nav-icon">✥</span> Atlas</a>
       <a class="nav-link {% if page_type=='gallery' %}active{% endif %}" href="{{root}}gallery/"><span class="nav-icon">▧</span> Gallery</a>

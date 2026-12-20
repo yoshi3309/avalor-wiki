@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from podcast import AUDIO
+
 TEXT_OUTPUTS = {".html", ".css", ".js", ".json", ".xml", ".txt", ".svg"}
 PRESERVED = {"assets/uploads/avalor-official-map.webp"}
 REPORT_NAMES = {"media-report.json", "media-delivery-report.json", "quality-report.json"}
@@ -67,16 +69,25 @@ def publish_optimized_media(site: Path, catalog: dict) -> dict:
             if original in content:
                 raise ValueError(f"Unconverted media reference in {output}: {original}")
 
-    remaining = {
-        "count": sum(1 for p in (site / "assets" / "uploads").rglob("*") if p.is_file()),
-        "bytes": sum(p.stat().st_size for p in (site / "assets" / "uploads").rglob("*") if p.is_file()),
-    }
+    uploads = [p for p in (site / "assets" / "uploads").rglob("*") if p.is_file()]
+    # Podcast audio is already compressed and must be published unchanged.
+    # Account for it separately from original artwork; do not exempt it from
+    # the total public package size guard.
+    audio = [p for p in uploads if AUDIO.fullmatch(p.relative_to(site).as_posix())]
+    non_audio = [p for p in uploads if p not in audio]
+
+    def inventory(paths):
+        return {"count": len(paths), "bytes": sum(p.stat().st_size for p in paths)}
+
+    remaining = inventory(uploads)
     site_bytes = sum(p.stat().st_size for p in site.rglob("*") if p.is_file())
     result = {
         "originals_replaced": originals_removed,
         "bytes_excluded": bytes_excluded,
         "rendered_files_updated": changed_files,
         "remaining_originals": remaining,
+        "remaining_audio": inventory(audio),
+        "remaining_non_audio": inventory(non_audio),
         "published_site_bytes": site_bytes,
     }
     (site / "media-delivery-report.json").write_text(

@@ -1,0 +1,154 @@
+"""Check publishing gates and rendered podcast behavior without exposing a draft."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import sys
+import unittest
+import yaml
+from PIL import Image
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from podcast import load_podcast, SERIES
+from social_cards import card
+from site_quality import Page
+
+class PodcastTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        for directory in ("data", "content/podcast", "assets/uploads/podcast"):
+            (self.root/directory).mkdir(parents=True)
+        (self.root/"data/podcast.yml").write_text("title: The History of Avalor\ndescription: Public podcast\n", encoding="utf-8")
+        self.articles = {"renada": {"slug": "renada", "title": "Renada", "category": "Kingdoms & Places"}}
+        self.record = {"id": "episode-test", "title": "Test episode", "summary": "An approved synopsis.",
+            "series": "history", "number": 1, "date": "2026-12-20", "duration": "22:34",
+            "audio_file": "/assets/uploads/podcast/test.mp3", "published": True,
+            "related": ["renada"], "notes": "A note", "transcript": "Narration."
+        }
+        (self.root/"assets/uploads/podcast/test.mp3").write_bytes(b"test fixture only")
+        self.env = Environment(loader=FileSystemLoader(ROOT/"templates"), autoescape=select_autoescape(["html"]))
+
+    def write(self, **changes):
+        row = {**self.record, **changes}
+        (self.root/("content/podcast/"+row["id"]+".yml")).write_text(yaml.safe_dump(row), encoding="utf-8")
+
+    def render(self, template, **values):
+        context = dict(root="../", page_type="podcast", title="Podcast", description="A public documentary",
+            canonical_url="https://example.test/podcast/", social_image="https://example.test/card.jpg",
+            social_title="Podcast", social_description="A documentary", social_image_alt="Preview", social_type="website",
+            total_count=1, categories=[], crumbs="Podcast")
+        return self.env.get_template(template).render(**{**context, **values})
+
+    def test_existing_cms_episode_records(self):
+        # Use snapshots of both original CMS episode records so later editorial
+        # updates do not break this regression or mask the YAML conversions.
+        expected = {
+            "beforetherewasavalor": ("2026-12-20", "26:21"),
+            "uponheroeshill": ("2026-12-20", "31:21"),
+        }
+        for ident in expected:
+            source = ROOT/f"tests/fixtures/podcast/{ident}.yml"
+            raw = source.read_text(encoding="utf-8")
+            (self.root/f"content/podcast/{ident}.yml").write_text(raw, encoding="utf-8")
+            row = yaml.safe_load(raw)
+            for field in ("cover", "audio_file"):
+                path = self.root/row[field].lstrip("/")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"test fixture only")
+        show, rows = load_podcast(self.root, self.articles)
+        self.assertEqual([row["id"] for row in rows], ["uponheroeshill", "beforetherewasavalor"])
+        for episode in rows:
+            self.assertEqual((episode["date"], episode["duration"]), expected[episode["id"]])
+            self.assertEqual(episode["date_display"], "20 December 2026")
+            page = self.render("podcast-episode.html", root="../../", podcast=show, episode=episode)
+            self.assertIn(episode["duration"], page)
+            self.assertIn(episode["audio"], page)
+
+    def test_quoted_and_unquoted_runtime_and_date(self):
+        for runtime in ("01:02", "26:21", "1:02:03", "60:00"):
+            for quoted in (False, True):
+                with self.subTest(runtime=runtime, quoted=quoted):
+                    self.write()
+                    path = self.root/"content/podcast/episode-test.yml"
+                    raw = path.read_text(encoding="utf-8")
+                    if not quoted:
+                        raw = raw.replace("date: '2026-12-20'", "date: 2026-12-20")
+                    raw = raw.replace("duration: '22:34'", "duration: " + (f"'{runtime}'" if quoted else runtime))
+                    path.write_text(raw, encoding="utf-8")
+                    _, rows = load_podcast(self.root, self.articles)
+                    self.assertEqual(rows[0]["date"], "2026-12-20")
+                    self.assertEqual(rows[0]["duration"], runtime)
+
+    def test_invalid_date_and_runtime_fail_closed(self):
+        for field, value in (
+                ("date", "2026-02-30"), ("date", "123"), ("date", "null"),
+                ("date", "2026-12-20T12:30:00Z"),
+                ("duration", "1581"), ("duration", "true"), ("duration", "0:00"),
+                ("duration", "1:2"), ("duration", "1:60"), ("duration", "1:60:00"),
+                ("duration", "123:21"), ("duration", "null")):
+            with self.subTest(field=field, value=value):
+                self.write()
+                path = self.root/"content/podcast/episode-test.yml"
+                raw = path.read_text(encoding="utf-8")
+                raw = raw.replace(f"{field}: " + ("'2026-12-20'" if field == "date" else "'22:34'"), f"{field}: {value}")
+                path.write_text(raw, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_podcast(self.root, self.articles)
+
+    def test_empty_and_unpublished(self):
+        self.write(published=False, summary="DO NOT RENDER")
+        show, rows = load_podcast(self.root, self.articles)
+        self.assertEqual(rows, [])
+        landing = self.render("podcast.html", podcast=show, episodes=rows, series=SERIES)
+        self.assertIn("first recordings are in preparation", landing)
+        self.assertNotIn("DO NOT RENDER", landing)
+        self.assertNotIn("<audio", landing)
+
+    def test_local_playback_art_links_and_social(self):
+        Image.new("RGB", (640,640), "#cfa461").save(self.root/"assets/uploads/podcast/cover.jpg")
+        self.write(cover="/assets/uploads/podcast/cover.jpg", cover_alt="Approved test cover")
+        show, rows = load_podcast(self.root, self.articles)
+        episode = rows[0]
+        landing = self.render("podcast.html", podcast=show, episodes=rows, series=SERIES)
+        page = self.render("podcast-episode.html", root="../../", podcast=show, episode=episode)
+        self.assertIn('href="../podcast/episode-test/"', landing)
+        self.assertIn('data-podcast-series="history"', landing)
+        self.assertIn('src="../../assets/uploads/podcast/test.mp3"', page)
+        self.assertIn('download', page)
+        self.assertIn('alt="Approved test cover"', page)
+        self.assertIn('href="../../articles/renada/"', page)
+        self.assertIn("Narration.", page)
+        self.assertIn('data-podcast-copy', page)
+        parsed = Page()
+        parsed.feed(page)
+        self.assertEqual(parsed.headings, 1)
+        self.assertEqual(parsed.missing_alt, 0)
+        self.assertFalse(parsed.duplicates)
+        generated = card(self.root, self.root/"_site", "podcast/episode-test", episode["title"], episode["summary"],
+            "Audio documentary", episode["cover"])
+        with Image.open(self.root/"_site"/generated) as img:
+            self.assertEqual(img.size, (1200,630))
+            self.assertEqual(img.format, "JPEG")
+
+    def test_external_and_portraits(self):
+        self.write(id="portrait-test", series="portraits", number=None, audio_file="", audio_url="https://example.test/episode.mp3")
+        show, rows = load_podcast(self.root, self.articles)
+        self.assertIsNone(rows[0]["number"])
+        self.assertTrue(rows[0]["external_audio"])
+        page = self.render("podcast-episode.html", podcast=show, episode=rows[0])
+        self.assertIn('src="https://example.test/episode.mp3"', page)
+        self.assertNotIn('href="https://example.test/episode.mp3" download', page)
+
+    def test_missing_audio_and_unknown_related_fail_closed(self):
+        for changes in ({"audio_file": ""}, {"audio_file":"assets/uploads/podcast/missing.mp3"},
+                        {"audio_url":"https://example.test/audio"}, {"related":["unknown"]},
+                        {"number":None}, {"cover": "assets/uploads/podcast/image.jpg"}):
+            with self.subTest(changes=changes):
+                self.write(**changes)
+                with self.assertRaises(ValueError):
+                    load_podcast(self.root, self.articles)
+
+if __name__ == "__main__":
+    unittest.main()

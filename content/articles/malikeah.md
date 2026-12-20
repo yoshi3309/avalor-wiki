@@ -16,7 +16,7 @@ facts: |-
   Stewardship: Shared with Mera
   Reputation: Gruff, resourceful, fiercely protective
   Present concern: The guild's uncertain future
-related: mera-ashenfall,hunters-guild,wayword-sun,faelynn,dead-marshes,minor-heroes-and-allies
+related: ko-trailseeker,mera-ashenfall,hunters-guild,wayword-sun,faelynn,dead-marshes,minor-heroes-and-allies
 source: The Living Chronicle, Chapter V; Compendium II · Entry II.003, public Scholar's Account; creator-supplied Ashenfall household history
 featured: false
 ---
@@ -47,7 +47,7 @@ Those who mistake Malikeah's gruffness for coldness misunderstand the household.
 
 ## The hunter who followed them
 
-Malikeah and Mera's daughter, **[[minor-heroes-and-allies#blithe-ashenfall|Blithe Ashenfall]]**, grew up within the guild's family and became a disciplined Eldritch Knight. She leads a four-person hunting party with Milos Digan, Ko Trailseeker, and Daki Kallista. Their reported disappearance in the Dead Marshes gives personal weight to Malikeah's longstanding fear that hunters may go out from the Wayward Sun and never return. Blithe's fate has not been confirmed.
+Malikeah and Mera's daughter, **[[minor-heroes-and-allies#blithe-ashenfall|Blithe Ashenfall]]**, grew up within the guild's family and became a disciplined Eldritch Knight. She leads a four-person hunting party with Milos Digan, **[[ko-trailseeker|Ko Trailseeker]]**, and Daki Kallista. Their reported disappearance in the Dead Marshes gives personal weight to Malikeah's longstanding fear that hunters may go out from the Wayward Sun and never return. Blithe's fate has not been confirmed.
 
 ## The child called Hope
 

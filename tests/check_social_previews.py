@@ -27,10 +27,10 @@ seen=set()
 for page in public_pages:
     html=page.read_text(encoding='utf-8')
     # Utility fallbacks deliberately excluded from search engines need no social card.
-    if 'http-equiv="refresh"' in html or '<meta name="robots" content="noindex">' in html:
-        continue
     parser=Head();parser.feed(html)
     tags=parser.meta
+    if 'http-equiv="refresh"' in html or 'noindex' in {token.strip().lower() for token in tags.get('robots','').split(',')}:
+        continue
     for name in ('description','og:title','og:description','og:url','og:site_name','og:type',
                  'og:image','og:image:secure_url','og:image:width','og:image:height',
                  'og:image:type','og:image:alt','twitter:card','twitter:title',
@@ -68,3 +68,11 @@ for relative, title in [
     assert title.casefold() in doc.meta['og:title'].casefold(),relative
     assert 'sandbox:' not in doc.meta['og:image']
 print('Discord social previews verified:',len(seen),'1200x630 cards and canonical Open Graph metadata.')
+
+
+# Exercise podcast publishing, both audio source types, cover previews, and escaped templates.
+import subprocess
+import sys
+subprocess.run([sys.executable, str(ROOT / "tests/check_podcast.py")], check=True)
+assert 'Podcast' in (SITE/'podcast/index.html').read_text(encoding='utf-8')
+assert 'href="./podcast/"' in (SITE/'index.html').read_text(encoding='utf-8')

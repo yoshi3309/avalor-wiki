@@ -21,6 +21,7 @@ The repository contains **more than 140 public encyclopedia articles** across fi
 | Archive Home | / | Main archive entrance for regular readers |
 | Encyclopedia | /articles/ | Discover and search public records |
 | Living Chronicle | /chronicle/ | 18 historically qualified entries |
+| Podcast | /podcast/ | The History of Avalor, Portraits, and specials |
 | Royal Gazette | /gazette/ | Dated source-linked editorial circulars |
 | Interactive Atlas | /map/ | Approved public map pins, regions, and landmarks |
 | Atlas Through Time | /map/#atlas-history | Six documented geographic links to Chronicle events |
@@ -42,10 +43,41 @@ Sign in to [Pages CMS](https://app.pagescms.org/), open **yoshi3309/avalor-wiki*
 - **Welcome banner:** In Pages CMS open **Welcome page hero banner** (a single settings file), choose/upload an approved wide image, optionally choose its horizontal crop, and Save. This updates the Start Here hero at /start/ without editing CSS. The previous skyline illustration remains if the image field is empty. Keep upload files around 3 MB or less; the site preserves a legible text overlay.
 - **Atlas:** data/avalor-map.yml is editable under Map settings & locations. Open /map/?edit=1 to preview positions, then copy both X and Y into Pages CMS and save. Clicking the map alone does NOT publish coordinates. Never invent a marker position for convenience.
 - **Gallery:** Records under content/gallery/ include title, collection, caption, image, and related sources. Renaming an artwork does not automatically change its gallery collection; update that field separately.
+- **Podcast episodes:** In Pages CMS, choose **Podcast series settings** to update the show cover and description, then **Podcast episodes** to add a reviewed release. Keep a stable lowercase-hyphenated ID, select its series, enter the chronological number (required for History; optional for Portraits and Specials), date, actual runtime and public synopsis. Upload a square approved episode cover and enter alt text, or inherit the series cover. Upload the final compressed MP3/M4A in `assets/uploads/podcast/` (the editor opens that folder), or use a stable direct public HTTPS audio URL instead of an upload. Include optional public show notes, reviewed transcript and related article slugs, then set Published true. Each release automatically receives a dedicated `/podcast/<id>/` URL, native playback, a share link, and a 1200×630 social image using the episode cover. The latest release appears first, and linked encyclopedia articles point back to the episode.
+- **Podcast storage and approvals:** The public repository and all uploaded audio/images are visible even when an episode is not published. Keep recording drafts, master scripts, private notes, unreleased episodes and unapproved artwork elsewhere. Use compressed audio (for example 128 kbps MP3) to stay within the editor's configured 60 MB file limit and the site's existing total size guard. Prefer externally hosted direct audio URLs for large files or as the collection grows; check that the URL is public, serves audio and allows seeking. The wiki provides the listening experience and link previews; it does not yet submit or syndicate a feed to podcast directories.
 - **Royal Gazette:** Edit issues in content/gazette/ via Pages CMS. Publication dates are editorial and do not date in-world events. Set published true only when reviewed; every dispatch must link to an existing public article.
 - **Historical exhibits:** Records under content/exhibits/ are labeled editorial reconstructions. Do not claim their wording, parchment, or modern archive crest are genuine recovered manuscripts.
 - **Historical and comparison datasets:** Source-controlled YAML under data/ requires valid public article IDs and, where applicable, verified chapter anchors.
 
+
+## NotebookLM: complete public source edition
+
+Adding only the Archive Home URL to NotebookLM does **not** import linked biographies.
+The build now publishes five **text-only, public-lore-only** source pages at
+[`/notebooklm/`](https://yoshi3309.github.io/avalor-wiki/notebooklm/),
+one for each encyclopedia collection:
+
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/people-legends/`
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/kingdoms-places/`
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/organizations-factions/`
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/history-chronicles/`
+- `https://yoshi3309.github.io/avalor-wiki/notebooklm/faith-magic-cosmology/`
+
+In NotebookLM, use **Add source → Website** for each of these five URLs.
+If a very long category cannot be imported as one URL, use the individual
+published biography URL or a smaller curated source instead. The export
+does not guarantee search-engine indexing, and does not require Google to
+index each article for NotebookLM to read the supplied source URL.
+
+Each edition includes article headings and original canonical URLs, is
+regenerated from the **published public search index** during each build,
+and is marked `noindex` to prevent duplicated content in search engines.
+It does not include secret Keeper notes, private histories or unpublished drafts.
+
+The ordinary encyclopedia already has per-article canonical URLs and a
+generated sitemap plus `robots.txt`. Search engines decide when or whether
+to index them. The site's sitemap is at
+`https://yoshi3309.github.io/avalor-wiki/sitemap.xml`.
 
 ## Preview locally
 
@@ -87,3 +119,4 @@ Do not invent missing genealogies, personal relationships, ancient political bor
 ## Operating cost
 
 The public site is static and does not need a database, paid CDN, account system or purchased domain. GitHub Pages is publicly accessible and does not provide private player-only access through a public repository. Pages CMS is a third-party service; review its current access permissions and pricing before granting repository access.
+
