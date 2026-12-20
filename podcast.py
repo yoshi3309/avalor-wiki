@@ -10,6 +10,18 @@ ART = re.compile(r"assets/uploads/[A-Za-z0-9._/-]+\.(?:jpg|jpeg|png|webp)", re.I
 AUDIO = re.compile(r"assets/uploads/podcast/[A-Za-z0-9._-]+\.(?:mp3|m4a|ogg|opus|wav)", re.I)
 SERIES = {"history": "The History of Avalor", "portraits": "Portraits", "specials": "Specials"}
 
+class EpisodeLoader(yaml.SafeLoader):
+    """Keep YAML 1.1 sexagesimal scalars as text in podcast records."""
+
+    def resolve(self, kind, value, implicit):
+        tag = super().resolve(kind, value, implicit)
+        # Pages CMS emits unquoted runtimes such as 26:21. Preserve the
+        # original spelling so the runtime validator can reject bad formats.
+        if kind is yaml.ScalarNode and tag == "tag:yaml.org,2002:int" and ":" in value:
+            return "tag:yaml.org,2002:str"
+        return tag
+
+
 def required(record, key, label):
     value = record.get(key)
     if not isinstance(value, str) or not value.strip():
@@ -38,7 +50,7 @@ def load_podcast(root, by_slug):
     episodes = []
     seen_numbers = set()
     for path in sorted((root/"content/podcast").glob("*.yml")):
-        row = yaml.safe_load(path.read_text(encoding="utf-8"))
+        row = yaml.load(path.read_text(encoding="utf-8"), Loader=EpisodeLoader)
         if not isinstance(row, dict):
             raise ValueError(f"{path}: expected a mapping")
         if row.get("published") is not True:
@@ -58,8 +70,14 @@ def load_podcast(root, by_slug):
             seen_numbers.add((series, number))
         else:
             number = None
-        raw_date = required(row, "date", ident)
-        day = date.fromisoformat(raw_date)
+        raw_date = row.get("date")
+        if type(raw_date) is date:
+            day = raw_date
+        else:
+            try:
+                day = date.fromisoformat(required(row, "date", ident))
+            except ValueError as exc:
+                raise ValueError(f"{ident}: use YYYY-MM-DD for release date") from exc
         duration = required(row, "duration", ident)
         if not re.fullmatch(r"(?:[0-9]+:)?[0-9]{1,2}:[0-5][0-9]", duration):
             raise ValueError(f"{ident}: use MM:SS or H:MM:SS for actual runtime")
