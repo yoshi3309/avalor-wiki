@@ -41,6 +41,62 @@ class PodcastTests(unittest.TestCase):
             total_count=1, categories=[], crumbs="Podcast")
         return self.env.get_template(template).render(**{**context, **values})
 
+    def test_existing_cms_episode_records(self):
+        # Use snapshots of both original CMS episode records so later editorial
+        # updates do not break this regression or mask the YAML conversions.
+        expected = {
+            "beforetherewasavalor": ("2026-12-20", "26:21"),
+            "uponheroeshill": ("2026-12-20", "31:21"),
+        }
+        for ident in expected:
+            source = ROOT/f"tests/fixtures/podcast/{ident}.yml"
+            raw = source.read_text(encoding="utf-8")
+            (self.root/f"content/podcast/{ident}.yml").write_text(raw, encoding="utf-8")
+            row = yaml.safe_load(raw)
+            for field in ("cover", "audio_file"):
+                path = self.root/row[field].lstrip("/")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"test fixture only")
+        show, rows = load_podcast(self.root, self.articles)
+        self.assertEqual([row["id"] for row in rows], ["uponheroeshill", "beforetherewasavalor"])
+        for episode in rows:
+            self.assertEqual((episode["date"], episode["duration"]), expected[episode["id"]])
+            self.assertEqual(episode["date_display"], "20 December 2026")
+            page = self.render("podcast-episode.html", root="../../", podcast=show, episode=episode)
+            self.assertIn(episode["duration"], page)
+            self.assertIn(episode["audio"], page)
+
+    def test_quoted_and_unquoted_runtime_and_date(self):
+        for runtime in ("01:02", "26:21", "1:02:03", "60:00"):
+            for quoted in (False, True):
+                with self.subTest(runtime=runtime, quoted=quoted):
+                    self.write()
+                    path = self.root/"content/podcast/episode-test.yml"
+                    raw = path.read_text(encoding="utf-8")
+                    if not quoted:
+                        raw = raw.replace("date: '2026-12-20'", "date: 2026-12-20")
+                    raw = raw.replace("duration: '22:34'", "duration: " + (f"'{runtime}'" if quoted else runtime))
+                    path.write_text(raw, encoding="utf-8")
+                    _, rows = load_podcast(self.root, self.articles)
+                    self.assertEqual(rows[0]["date"], "2026-12-20")
+                    self.assertEqual(rows[0]["duration"], runtime)
+
+    def test_invalid_date_and_runtime_fail_closed(self):
+        for field, value in (
+                ("date", "2026-02-30"), ("date", "123"), ("date", "null"),
+                ("date", "2026-12-20T12:30:00Z"),
+                ("duration", "1581"), ("duration", "true"), ("duration", "0:00"),
+                ("duration", "1:2"), ("duration", "1:60"), ("duration", "1:60:00"),
+                ("duration", "123:21"), ("duration", "null")):
+            with self.subTest(field=field, value=value):
+                self.write()
+                path = self.root/"content/podcast/episode-test.yml"
+                raw = path.read_text(encoding="utf-8")
+                raw = raw.replace(f"{field}: " + ("'2026-12-20'" if field == "date" else "'22:34'"), f"{field}: {value}")
+                path.write_text(raw, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_podcast(self.root, self.articles)
+
     def test_empty_and_unpublished(self):
         self.write(published=False, summary="DO NOT RENDER")
         show, rows = load_podcast(self.root, self.articles)
