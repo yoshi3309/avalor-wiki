@@ -6,11 +6,11 @@ summary: >-
   years as a cursed cat and emerged as a dark-furred Tabaxi scout of the Hunters
   Guild.
 category: People & Legends
-image: /assets/uploads/child-ko.png
+image: /assets/uploads/ko-trailseeker.png
+character_creator: Eric Astacio
 image_alt: Ko when he was a human child
 image_caption: Ko when he was a human child
 portrait_label: Ko as a human child
-character_creator: Eric Astacio
 entry: BIO.073
 era: Age of Ascendancy
 facts: >-
