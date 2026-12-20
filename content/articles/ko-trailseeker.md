@@ -6,10 +6,11 @@ summary: >-
   years as a cursed cat and emerged as a dark-furred Tabaxi scout of the Hunters
   Guild.
 category: People & Legends
-portrait_variants:
-  - label: Ko when he was a human child
-    image: /assets/uploads/child-ko.png
-    alt: Ko when he was a human child
+image: /assets/uploads/child-ko.png
+image_alt: Ko when he was a human child
+image_caption: Ko when he was a human child
+portrait_label: Ko as a human child
+character_creator: Eric Astacio
 entry: BIO.073
 era: Age of Ascendancy
 facts: >-
@@ -37,6 +38,8 @@ facts: >-
 
   Last established account: Disappeared with Blithe's hunting party in the Dead
   Marshes; later fate unconfirmed
+
+  Played by: Scott Singleton
 related: minor-heroes-and-allies,hunters-guild,malikeah,mera-ashenfall,dead-marshes,wayword-sun,mandu-durbar-marg
 source: >-
   Creator-supplied Ko Trailseeker player-character backstory (December 2026);
