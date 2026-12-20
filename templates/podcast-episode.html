@@ -9,7 +9,9 @@
       <a href="{{root}}podcast/" class="podcast-eyebrow">{{episode.series_label}}</a>
       <p class="podcast-meta">{{pod.meta(episode)}}</p>
       <h1>{{episode.title}}</h1>
-      <p class="podcast-deck">{{episode.summary}}</p>
+      {% for paragraph in episode.summary.splitlines() %}{% if paragraph.strip() %}
+      <p class="podcast-deck">{{paragraph}}</p>
+      {% endif %}{% endfor %}
       {{pod.player(root, episode)}}
       <div class="podcast-share">
         <button type="button" class="podcast-button" data-podcast-share hidden>Share episode</button>

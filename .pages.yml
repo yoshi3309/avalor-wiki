@@ -61,7 +61,9 @@ content:
       - {name: number, label: Episode number (required for history), type: number}
       - {name: date, label: Release date YYYY-MM-DD, type: string, required: true}
       - {name: duration, label: Actual runtime MM:SS or H:MM:SS, type: string, required: true}
-      - {name: summary, label: Public episode description and share preview, type: text, required: true}
+      - {name: summary, label: Full episode description, type: text, required: true, description: "The complete synopsis shown on the podcast and episode pages."}
+      - {name: share_title, label: Link preview title (optional), type: string, description: "Used in Discord and iMessage previews and the social image. Leave blank to use the episode page title."}
+      - {name: share_description, label: Link preview description (Discord and iMessage), type: text, description: "Short standalone teaser (120–180 characters recommended). Leave blank to use an excerpt of the full description. This text is not displayed in the episode body."}
       - name: cover
         label: Episode cover art
         type: image

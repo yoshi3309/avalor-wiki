@@ -76,3 +76,25 @@ import sys
 subprocess.run([sys.executable, str(ROOT / "tests/check_podcast.py")], check=True)
 assert 'Podcast' in (SITE/'podcast/index.html').read_text(encoding='utf-8')
 assert 'href="./podcast/"' in (SITE/'index.html').read_text(encoding='utf-8')
+
+# Test the actual generated episode pages, not just synthetic fixtures.
+import yaml
+for source in sorted((ROOT/'content/podcast').glob('*.yml')):
+    episode = yaml.safe_load(source.read_text(encoding='utf-8'))
+    if episode.get('published') is not True:
+        continue
+    relative = f"podcast/{episode['id']}/index.html"
+    html = (SITE/relative).read_text(encoding='utf-8')
+    doc = Head()
+    doc.feed(html)
+    full = episode['summary'].strip()
+    share = (episode.get('share_description') or '').strip() or full
+    share_title = (episode.get('share_title') or '').strip()
+    expected_description = ' '.join(share.split())[:220]
+    assert doc.meta['description'] == full, relative
+    assert doc.meta['og:description'] == expected_description, relative
+    assert doc.meta['twitter:description'] == expected_description, relative
+    if share_title:
+        assert doc.meta['og:title'] == share_title + ' | Archives of Avalor', relative
+        assert doc.meta['twitter:title'] == doc.meta['og:title'], relative
+print('Independent podcast page descriptions and social previews verified.')

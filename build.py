@@ -1251,6 +1251,10 @@ def preview_subject(values):
         if episode:
             label = episode['series_label'] + (f" / EPISODE {episode['number']:02d}" if episode['number'] else '')
             artwork = episode.get('cover') or None
+            # Social metadata and generated artwork use the short share copy,
+            # independent of the full synopsis rendered on the episode page.
+            title = episode['share_title'] or title
+            summary = episode['share_description']
         else:
             artwork = PODCAST.get('cover') or None
     elif kind == 'reading-desk':

@@ -132,6 +132,38 @@ class PodcastTests(unittest.TestCase):
             self.assertEqual(img.size, (1200,630))
             self.assertEqual(img.format, "JPEG")
 
+    def test_share_copy_is_independent_of_episode_body(self):
+        summary = "The full episode description.\n\nAnother paragraph with <details>."
+        self.write(summary=summary, share_title="Short sharing title",
+                   share_description="A distinct share teaser.")
+        show, rows = load_podcast(self.root, self.articles)
+        episode = rows[0]
+        self.assertEqual(episode["summary"], summary)
+        self.assertEqual(episode["share_title"], "Short sharing title")
+        self.assertEqual(episode["share_description"], "A distinct share teaser.")
+        page = self.render("podcast-episode.html", podcast=show, episode=episode)
+        landing = self.render("podcast.html", podcast=show, episodes=rows, series=SERIES)
+        self.assertIn('<p class="podcast-deck">The full episode description.</p>', page)
+        self.assertIn('<p class="podcast-deck">Another paragraph with &lt;details&gt;.</p>', page)
+        self.assertIn("The full episode description.", landing)
+        for html in (page, landing):
+            self.assertNotIn("A distinct share teaser.", html)
+            self.assertNotIn("Short sharing title", html)
+
+    def test_share_copy_fallback_and_validation(self):
+        for changes in ({}, {"share_title": "  ", "share_description": None},
+                        {"share_title": None, "share_description": "  "}):
+            with self.subTest(changes=changes):
+                self.write(**changes)
+                _, rows = load_podcast(self.root, self.articles)
+                self.assertEqual(rows[0]["share_title"], "")
+                self.assertEqual(rows[0]["share_description"], rows[0]["summary"])
+        for field in ("share_title", "share_description"):
+            with self.subTest(field=field):
+                self.write(**{field: ["not text"]})
+                with self.assertRaisesRegex(ValueError, field):
+                    load_podcast(self.root, self.articles)
+
     def test_external_and_portraits(self):
         self.write(id="portrait-test", series="portraits", number=None, audio_file="", audio_url="https://example.test/episode.mp3")
         show, rows = load_podcast(self.root, self.articles)

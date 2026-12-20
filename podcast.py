@@ -28,6 +28,14 @@ def required(record, key, label):
         raise ValueError(f"{label}: missing {key}")
     return value.strip()
 
+def optional_text(record, key, label):
+    value = record.get(key)
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError(f"{label}: {key} must be text")
+    return value.strip()
+
 def local_asset(root, value, pattern, label):
     value = value.strip().lstrip("/")
     if not pattern.fullmatch(value) or ".." in Path(value).parts or not (root/value).is_file():
@@ -60,6 +68,8 @@ def load_podcast(root, by_slug):
             raise ValueError(f"{path}: invalid episode ID")
         title = required(row, "title", ident)
         summary = required(row, "summary", ident)
+        share_title = optional_text(row, "share_title", ident)
+        share_description = optional_text(row, "share_description", ident) or summary
         series = required(row, "series", ident)
         if series not in SERIES:
             raise ValueError(f"{ident}: unknown series")
@@ -103,6 +113,7 @@ def load_podcast(root, by_slug):
         if len(set(refs)) != len(refs):
             raise ValueError(f"{ident}: duplicate related article")
         episode = {"id": ident, "title": title, "summary": summary, "series": series,
+            "share_title": share_title, "share_description": share_description,
             "series_label": SERIES[series], "number": number, "date": day.isoformat(),
             "date_display": day.strftime("%d %B %Y").lstrip("0"), "duration": duration,
             "audio": audio, "external_audio": bool(external), "related": [by_slug[slug] for slug in refs],
