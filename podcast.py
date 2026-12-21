@@ -6,8 +6,8 @@ import re
 import yaml
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-ART = re.compile(r"assets/uploads/[A-Za-z0-9._/-]+\.(?:jpg|jpeg|png|webp)", re.I)
-AUDIO = re.compile(r"assets/uploads/podcast/[A-Za-z0-9._-]+\.(?:mp3|m4a|ogg|opus|wav)", re.I)
+ART = re.compile(r"assets/uploads/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._ -]+\.(?:jpg|jpeg|png|webp)", re.I)
+AUDIO = re.compile(r"assets/uploads/podcast/[A-Za-z0-9._ -]+\.(?:mp3|m4a|ogg|opus|wav)", re.I)
 SERIES = {"history": "The History of Avalor", "portraits": "Portraits", "specials": "Specials"}
 
 class EpisodeLoader(yaml.SafeLoader):
@@ -38,7 +38,11 @@ def optional_text(record, key, label):
 
 def local_asset(root, value, pattern, label):
     value = value.strip().lstrip("/")
-    if not pattern.fullmatch(value) or ".." in Path(value).parts or not (root/value).is_file():
+    # CMS may preserve spaces in approved filenames. Keep path validation on
+    # the literal filesystem path; templates URL-encode it only when rendering.
+    if (not pattern.fullmatch(value) or ".." in Path(value).parts
+            or not (root/value).resolve().is_relative_to((root/"assets/uploads").resolve())
+            or not (root/value).is_file()):
         raise ValueError(f"{label}: must reference an existing approved public asset")
     return value
 
