@@ -1,6 +1,7 @@
 """Check publishing gates and rendered podcast behavior without exposing a draft."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import shutil
 import sys
 import unittest
 import yaml
@@ -12,6 +13,9 @@ sys.path.insert(0, str(ROOT))
 from podcast import load_podcast, SERIES
 from social_cards import card, image_source
 from site_quality import Page
+from media_optimization import generate_media
+from site_media_delivery import publish_optimized_media
+from urllib.parse import quote
 
 class PodcastTests(unittest.TestCase):
     def setUp(self):
@@ -144,10 +148,27 @@ class PodcastTests(unittest.TestCase):
         self.assertEqual(rows[0]["audio"], audio)
         self.assertEqual(show["groups"][0]["cover"], cover)
         self.assertEqual(image_source(self.root, cover), self.root/cover)
-        for page in (self.render("podcast.html", podcast=show, episodes=rows, series=SERIES),
-                     self.render("podcast-episode.html", root="../../", podcast=show, episode=rows[0])):
+        site = self.root/"_site"
+        shutil.copytree(self.root/"assets", site/"assets")
+        for path, page in (
+                ("podcast/index.html", self.render("podcast.html", podcast=show, episodes=rows, series=SERIES)),
+                ("podcast/episode-test/index.html", self.render("podcast-episode.html", root="../../", podcast=show, episode=rows[0]))):
             self.assertIn("Emerald%20Monarchs%20of%20Avalor.png", page)
             self.assertIn("An%20Inheritance%20of%20Crowns.m4a", page)
+            (site/path).parent.mkdir(parents=True, exist_ok=True)
+            (site/path).write_text(page, encoding="utf-8")
+        catalog = generate_media(self.root, site)
+        result = publish_optimized_media(site, catalog)
+        variant = max(catalog[cover]["variants"], key=lambda v: v["width"])["path"]
+        self.assertTrue((site/variant).is_file())
+        self.assertFalse((site/cover).exists())
+        self.assertTrue((site/audio).is_file())
+        self.assertEqual(result["remaining_audio"]["count"], 2)
+        for path in ("podcast/index.html", "podcast/episode-test/index.html"):
+            page = (site/path).read_text(encoding="utf-8")
+            self.assertIn(quote(variant), page)
+            self.assertNotIn(quote(cover), page)
+            self.assertIn(quote(audio), page)
         generated = card(self.root, self.root/"_site", "podcast/episode-test", rows[0]["title"],
                          rows[0]["summary"], "Audio documentary", cover)
         self.assertTrue((self.root/"_site"/generated).is_file())

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 from podcast import AUDIO
 
@@ -42,6 +43,11 @@ def publish_optimized_media(site: Path, catalog: dict) -> dict:
             continue
         after = before
         for old, new in replacements.items():
+            # HTML can contain URL-encoded CMS filenames, while embedded JSON
+            # and catalog keys use the literal filesystem spelling.
+            encoded = quote(old)
+            if encoded != old and encoded in after:
+                after = after.replace(encoded, quote(new))
             if old in after:
                 after = after.replace(old, new)
         if after != before:
@@ -66,7 +72,7 @@ def publish_optimized_media(site: Path, catalog: dict) -> dict:
             continue
         content = output.read_text(encoding="utf-8")
         for original in replacements:
-            if original in content:
+            if original in content or quote(original) in content:
                 raise ValueError(f"Unconverted media reference in {output}: {original}")
 
     uploads = [p for p in (site / "assets" / "uploads").rglob("*") if p.is_file()]
