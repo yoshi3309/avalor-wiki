@@ -7,11 +7,14 @@
 {% macro meta(episode) -%}
 {{episode.series_label}}{% if episode.number %} · Ep. {{'%02d'|format(episode.number)}}{% endif %} · {{episode.date_display}} · {{episode.duration}}
 {%- endmacro %}
-{% macro player(root, episode) -%}
-<div class="podcast-player">
-  <audio controls preload="none" aria-label="Play {{episode.title}}" src="{% if not episode.external_audio %}{{root}}{% endif %}{{episode.audio}}">
+{% macro audio(root, episode) -%}
+  <audio controls preload="none" data-podcast-audio data-episode-id="{{episode.id}}" data-episode-series="{{episode.series}}" data-episode-number="{{episode.number or 0}}" aria-label="Play {{episode.title}}" src="{% if not episode.external_audio %}{{root}}{% endif %}{{episode.audio}}">
     Your browser does not support audio playback. <a href="{% if not episode.external_audio %}{{root}}{% endif %}{{episode.audio}}">Open the recording</a>.
   </audio>
+{%- endmacro %}
+{% macro player(root, episode) -%}
+<div class="podcast-player">
+  {{audio(root, episode)}}
   <a class="podcast-text-link" href="{% if not episode.external_audio %}{{root}}{% endif %}{{episode.audio}}"{% if not episode.external_audio %} download{% endif %}>{% if episode.external_audio %}Open audio file{% else %}Download recording{% endif %}</a>
 </div>
 {%- endmacro %}

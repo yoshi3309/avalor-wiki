@@ -30,27 +30,54 @@
     <section class="podcast-section" aria-labelledby="episode-library-heading">
       <div class="podcast-section-heading">
         <h2 id="episode-library-heading">Episode library</h2>
-        <label class="podcast-filter" hidden data-podcast-filter-label>Series
+      </div>
+      <div class="podcast-library-tools" data-podcast-tools hidden>
+        <label class="podcast-filter podcast-search">Search episodes
+          <input type="search" data-podcast-search placeholder="Title, person or subject" aria-controls="episode-list">
+        </label>
+        <label class="podcast-filter">Series
           <select data-podcast-filter aria-controls="episode-list">
             <option value="all">All series</option>
             {% for key,label in series.items() %}{% if episodes|selectattr('series','equalto',key)|list %}<option value="{{key}}">{{label}}</option>{% endif %}{% endfor %}
           </select>
         </label>
+        <label class="podcast-filter">Order
+          <select data-podcast-sort aria-controls="episode-list">
+            <option value="story">Story order</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+          </select>
+        </label>
+        <label class="podcast-autoplay"><input type="checkbox" data-podcast-autoplay> Play next episode automatically</label>
       </div>
-      <div id="episode-list" class="podcast-grid">
-      {% for episode in episodes %}
-        <article class="podcast-card" data-podcast-series="{{episode.series}}">
-          <a href="{{root}}podcast/{{episode.id}}/" aria-label="Listen to {{episode.title}}">{{pod.cover(root, episode, podcast.title, 'podcast-card-art')}}</a>
-          <div class="podcast-card-copy">
-            <p class="podcast-meta">{{pod.meta(episode)}}</p>
-            <h3><a href="{{root}}podcast/{{episode.id}}/">{{episode.title}}</a></h3>
-            <p>{{episode.summary}}</p>
-            <a class="podcast-text-link" href="{{root}}podcast/{{episode.id}}/">Listen to episode</a>
+      <p class="podcast-meta" data-podcast-count role="status">{{episodes|length}} episode{% if episodes|length != 1 %}s{% endif %}</p>
+      <div id="episode-list" class="podcast-volumes">
+      {% for group in podcast.groups %}
+        <details class="podcast-volume" data-podcast-group data-group-series="{{group.series}}" data-group-order="{{loop.index0}}"{% if latest in group.episodes %} open{% endif %}>
+          <summary class="podcast-volume-header">
+            <span class="podcast-volume-art">{% if group.cover %}<img src="{{root}}{{group.cover}}" alt="{{group.cover_alt}}" loading="lazy" decoding="async">{% else %}<img class="podcast-volume-crest" src="{{root}}assets/crest.svg" alt="" loading="lazy">{% endif %}</span>
+            <span class="podcast-volume-copy">
+              {% if group.volume_number %}<span class="podcast-eyebrow">{{group.series_label}} · Volume {{group.volume_number}}</span>{% endif %}
+              <span class="podcast-volume-title">{{group.title}}</span>
+              <span class="podcast-meta" data-volume-count>{{group.episodes|length}} episode{% if group.episodes|length != 1 %}s{% endif %}</span>
+            </span>
+            <span class="podcast-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="podcast-rows">
+          {% for episode in group.episodes %}
+            <article class="podcast-row" data-podcast-series="{{episode.series}}" data-episode-id="{{episode.id}}" data-number="{{episode.number or 0}}" data-date="{{episode.date}}" data-search="{{episode.episode_title}} {{episode.title}} {{episode.summary}} {{group.title}} {{group.series_label}}">
+              <span class="podcast-row-number">{% if episode.number %}{{'%02d'|format(episode.number)}}{% else %}—{% endif %}</span>
+              <div class="podcast-row-copy">
+                <h3><a href="{{root}}podcast/{{episode.id}}/">{{episode.episode_title}}</a></h3>
+                <p class="podcast-meta">{{episode.date_display}} · {{episode.duration}}</p>
+                <p class="podcast-resume" data-podcast-resume hidden></p>
+              </div>
+              <div class="podcast-row-player">{{pod.audio(root, episode)}}</div>
+            </article>
+          {% endfor %}
           </div>
-        </article>
+        </details>
       {% endfor %}
       </div>
-      <p class="podcast-meta" data-podcast-count role="status"></p>
+      <p class="podcast-meta" data-podcast-empty hidden>No episodes match your search.</p>
     </section>
   {% else %}
     <section class="podcast-section" aria-labelledby="podcast-series-heading">

@@ -48,7 +48,7 @@ content:
     filename: "{id}.yml"
     view:
       primary: title
-      fields: [series, number, date, published]
+      fields: [series, volume_number, number, date, published]
     fields:
       - {name: id, label: Permanent episode URL slug, type: string, required: true, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"}
       - {name: title, label: Episode title, type: string, required: true}
@@ -58,7 +58,10 @@ content:
         required: true
         options:
           values: [history, portraits, specials]
-      - {name: number, label: Episode number (required for history), type: number}
+      - {name: volume_number, label: Volume number (optional), type: number, description: "Use the same number for all episodes in a volume."}
+      - {name: volume_title, label: Volume title (optional), type: string, description: "Required when assigning a volume number; keep identical across that volume."}
+      - {name: episode_title, label: Short library episode title (optional), type: string, description: "Without the volume prefix; the full episode page title and share title remain separate."}
+      - {name: number, label: Episode number (required for history), type: number, description: "Continue numbering across volumes."}
       - {name: date, label: Release date YYYY-MM-DD, type: string, required: true}
       - {name: duration, label: Actual runtime MM:SS or H:MM:SS, type: string, required: true}
       - {name: summary, label: Full episode description, type: text, required: true, description: "The complete synopsis shown on the podcast and episode pages."}
