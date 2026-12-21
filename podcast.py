@@ -48,6 +48,45 @@ def cover_fields(root, record, label):
     cover = local_asset(root, required(record, "cover", label), ART, label)
     return {"cover": cover, "cover_alt": required(record, "cover_alt", label)}
 
+VOLUME_TITLE = re.compile(r"^Volume\s+([1-9][0-9]*):\s*(.+?)\s+[-–—]\s+(.+)$", re.I)
+
+def volume_fields(row, title, ident):
+    """Explicit CMS fields take precedence; older releases retain their URLs."""
+    raw_number = row.get("volume_number")
+    volume_title = optional_text(row, "volume_title", ident)
+    short_title = optional_text(row, "episode_title", ident)
+    legacy = VOLUME_TITLE.fullmatch(title)
+    if raw_number in (None, "") and not volume_title:
+        number = int(legacy.group(1)) if legacy else None
+        volume_title = legacy.group(2) if legacy else ""
+    else:
+        if type(raw_number) is not int or raw_number < 1 or not volume_title:
+            raise ValueError(f"{ident}: provide a positive volume number and volume title together")
+        number = raw_number
+    return {"volume_number": number, "volume_title": volume_title,
+            "episode_title": short_title or (legacy.group(3) if legacy else title)}
+
+def group_podcast(episodes):
+    groups = {}
+    for episode in episodes:
+        key = (episode["series"], episode["volume_number"])
+        group = groups.setdefault(key, {
+            "series": episode["series"], "series_label": episode["series_label"],
+            "volume_number": episode["volume_number"],
+            "title": episode["volume_title"] or episode["series_label"],
+            "episodes": [],
+        })
+        if group["title"] != (episode["volume_title"] or episode["series_label"]):
+            raise ValueError(f"{episode['id']}: inconsistent title for this series volume")
+        group["episodes"].append(episode)
+    result = sorted(groups.values(), key=lambda group:
+                    (list(SERIES).index(group["series"]), group["volume_number"] or 0))
+    for group in result:
+        group["episodes"].sort(key=lambda item: (item["number"] or 0, item["date"], item["id"]))
+        artwork = next((item for item in group["episodes"] if item["cover"]), group["episodes"][0])
+        group.update(cover=artwork["cover"], cover_alt=artwork["cover_alt"])
+    return result
+
 def load_podcast(root, by_slug):
     show = yaml.safe_load((root/"data/podcast.yml").read_text(encoding="utf-8"))
     if not isinstance(show, dict):
@@ -114,6 +153,7 @@ def load_podcast(root, by_slug):
             raise ValueError(f"{ident}: duplicate related article")
         episode = {"id": ident, "title": title, "summary": summary, "series": series,
             "share_title": share_title, "share_description": share_description,
+            **volume_fields(row, title, ident),
             "series_label": SERIES[series], "number": number, "date": day.isoformat(),
             "date_display": day.strftime("%d %B %Y").lstrip("0"), "duration": duration,
             "audio": audio, "external_audio": bool(external), "related": [by_slug[slug] for slug in refs],
@@ -123,4 +163,5 @@ def load_podcast(root, by_slug):
             episode.update({key: show[key] for key in ("cover", "cover_alt")})
         episodes.append(episode)
     episodes.sort(key=lambda item: (item["date"], item["number"] or 0, item["id"]), reverse=True)
+    show["groups"] = group_podcast(episodes)
     return show, episodes

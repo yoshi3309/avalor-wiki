@@ -164,6 +164,50 @@ class PodcastTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, field):
                     load_podcast(self.root, self.articles)
 
+    def test_volume_library_grouping_and_legacy_titles(self):
+        self.write(title="Volume 1: The Age of Founders - First Story")
+        self.write(id="episode-two", number=2, title="Volume 1: The Age of Founders - Second Story")
+        self.write(id="episode-three", number=3, title="Full third episode title",
+                   volume_number=2, volume_title="The Emerald Monarchs", episode_title="Third Story")
+        self.write(id="portrait-one", number=None, title="A portrait", series="portraits")
+        self.write(id="draft", number=4, published=False, summary="DO NOT SHOW")
+        show, rows = load_podcast(self.root, self.articles)
+        self.assertEqual([g["title"] for g in show["groups"]],
+                         ["The Age of Founders", "The Emerald Monarchs", "Portraits"])
+        self.assertEqual([e["episode_title"] for e in show["groups"][0]["episodes"]],
+                         ["First Story", "Second Story"])
+        self.assertEqual(show["groups"][1]["episodes"][0]["episode_title"], "Third Story")
+        landing = self.render("podcast.html", podcast=show, episodes=rows, series=SERIES)
+        self.assertEqual(landing.count('data-podcast-group '), 3)
+        self.assertEqual(landing.count('class="podcast-row"'), 4)
+        self.assertIn('href="../podcast/episode-test/"', landing)
+        self.assertIn('data-podcast-search', landing)
+        self.assertIn('data-podcast-sort', landing)
+        self.assertIn('data-podcast-autoplay', landing)
+        self.assertIn('data-podcast-audio', landing)
+        self.assertNotIn("DO NOT SHOW", landing)
+        self.assertNotIn("podcast-grid", landing)
+        self.assertIn("Full third episode title", self.render("podcast-episode.html",
+                      podcast=show, episode=show["groups"][1]["episodes"][0]))
+        parsed = Page()
+        parsed.feed(landing)
+        self.assertEqual(parsed.headings, 1)
+        self.assertEqual(parsed.missing_alt, 0)
+        self.assertFalse(parsed.duplicates)
+
+    def test_volume_metadata_must_be_complete_and_consistent(self):
+        for changes in ({"volume_number": 1}, {"volume_title": "Title"},
+                        {"volume_number": -1, "volume_title": "Title"},
+                        {"volume_number": "1", "volume_title": "Title"}):
+            with self.subTest(changes=changes):
+                self.write(**changes)
+                with self.assertRaisesRegex(ValueError, "volume"):
+                    load_podcast(self.root, self.articles)
+        self.write(volume_number=1, volume_title="One")
+        self.write(id="different", number=2, volume_number=1, volume_title="Different")
+        with self.assertRaisesRegex(ValueError, "inconsistent title"):
+            load_podcast(self.root, self.articles)
+
     def test_external_and_portraits(self):
         self.write(id="portrait-test", series="portraits", number=None, audio_file="", audio_url="https://example.test/episode.mp3")
         show, rows = load_podcast(self.root, self.articles)
