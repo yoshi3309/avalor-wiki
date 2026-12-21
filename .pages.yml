@@ -59,7 +59,7 @@ content:
         options:
           values: [history, portraits, specials]
       - {name: volume_number, label: Volume number (optional), type: number, description: "Use the same number for all episodes in a volume."}
-      - {name: volume_title, label: Volume title (optional), type: string, description: "Required when assigning a volume number; keep identical across that volume."}
+      - {name: volume_title, label: Volume title (optional), type: string, description: "Required when assigning a volume number. Enter the name alone (e.g. The Age of Founders), not the number. A matching Volume N: prefix is accepted automatically."}
       - {name: episode_title, label: Short library episode title (optional), type: string, description: "Without the volume prefix; the full episode page title and share title remain separate."}
       - {name: number, label: Episode number (required for history), type: number, description: "Continue numbering across volumes."}
       - {name: date, label: Release date YYYY-MM-DD, type: string, required: true}

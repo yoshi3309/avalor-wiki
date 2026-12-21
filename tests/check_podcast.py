@@ -195,10 +195,25 @@ class PodcastTests(unittest.TestCase):
         self.assertEqual(parsed.missing_alt, 0)
         self.assertFalse(parsed.duplicates)
 
+    def test_prefixed_cms_volume_title_matches_legacy_records(self):
+        self.write(title="Volume 1: The Age of Founders - First Story")
+        self.write(id="episode-five", number=5,
+                   title="Volume 1: The Age of Founders - The Fall of the Black Tower",
+                   volume_number=1, volume_title="Volume 1: The Age of Founders")
+        self.write(id="episode-six", number=6, title="First story in volume two",
+                   volume_number=2, volume_title="Volume 2: The Emerald Monarchs")
+        show, rows = load_podcast(self.root, self.articles)
+        self.assertEqual([group["title"] for group in show["groups"]],
+                         ["The Age of Founders", "The Emerald Monarchs"])
+        self.assertEqual([episode["number"] for episode in show["groups"][0]["episodes"]], [1, 5])
+        self.assertEqual(rows[1]["title"], "Volume 1: The Age of Founders - The Fall of the Black Tower")
+
     def test_volume_metadata_must_be_complete_and_consistent(self):
         for changes in ({"volume_number": 1}, {"volume_title": "Title"},
                         {"volume_number": -1, "volume_title": "Title"},
-                        {"volume_number": "1", "volume_title": "Title"}):
+                        {"volume_number": "1", "volume_title": "Title"},
+                        {"volume_number": 1, "volume_title": "Volume 2: Title"},
+                        {"volume_number": 1, "volume_title": "Volume 1:"}):
             with self.subTest(changes=changes):
                 self.write(**changes)
                 with self.assertRaisesRegex(ValueError, "volume"):

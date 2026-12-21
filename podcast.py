@@ -50,6 +50,8 @@ def cover_fields(root, record, label):
 
 VOLUME_TITLE = re.compile(r"^Volume\s+([1-9][0-9]*):\s*(.+?)\s+[-–—]\s+(.+)$", re.I)
 
+VOLUME_PREFIX = re.compile(r"^Volume\s+([1-9][0-9]*)\s*:\s*(.*)$", re.I)
+
 def volume_fields(row, title, ident):
     """Explicit CMS fields take precedence; older releases retain their URLs."""
     raw_number = row.get("volume_number")
@@ -63,6 +65,13 @@ def volume_fields(row, title, ident):
         if type(raw_number) is not int or raw_number < 1 or not volume_title:
             raise ValueError(f"{ident}: provide a positive volume number and volume title together")
         number = raw_number
+        # CMS editors may paste the full volume heading into the title field.
+        # Accept the redundant prefix only when it agrees with the volume number.
+        prefix = VOLUME_PREFIX.fullmatch(volume_title)
+        if prefix:
+            if int(prefix.group(1)) != number or not prefix.group(2).strip():
+                raise ValueError(f"{ident}: volume title prefix must match the volume number")
+            volume_title = prefix.group(2).strip()
     return {"volume_number": number, "volume_title": volume_title,
             "episode_title": short_title or (legacy.group(3) if legacy else title)}
 
