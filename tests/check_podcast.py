@@ -1,6 +1,7 @@
 """Check publishing gates and rendered podcast behavior without exposing a draft."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import shutil
 import sys
 import unittest
 import yaml
@@ -10,8 +11,11 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from podcast import load_podcast, SERIES
-from social_cards import card
+from social_cards import card, image_source
 from site_quality import Page
+from media_optimization import generate_media
+from site_media_delivery import publish_optimized_media
+from urllib.parse import quote
 
 class PodcastTests(unittest.TestCase):
     def setUp(self):
@@ -131,6 +135,58 @@ class PodcastTests(unittest.TestCase):
         with Image.open(self.root/"_site"/generated) as img:
             self.assertEqual(img.size, (1200,630))
             self.assertEqual(img.format, "JPEG")
+
+    def test_cms_uploads_with_spaces(self):
+        # Episode 6's real cover filename was uploaded unchanged by Pages CMS.
+        cover = "assets/uploads/podcast/Emerald Monarchs of Avalor.png"
+        audio = "assets/uploads/podcast/An Inheritance of Crowns.m4a"
+        Image.new("RGB", (640, 640), "#cfa461").save(self.root/cover)
+        (self.root/audio).write_bytes(b"test fixture only")
+        self.write(cover="/"+cover, cover_alt="Approved volume cover", audio_file="/"+audio)
+        show, rows = load_podcast(self.root, self.articles)
+        self.assertEqual(rows[0]["cover"], cover)
+        self.assertEqual(rows[0]["audio"], audio)
+        self.assertEqual(show["groups"][0]["cover"], cover)
+        self.assertEqual(image_source(self.root, cover), self.root/cover)
+        site = self.root/"_site"
+        shutil.copytree(self.root/"assets", site/"assets")
+        for path, page in (
+                ("podcast/index.html", self.render("podcast.html", podcast=show, episodes=rows, series=SERIES)),
+                ("podcast/episode-test/index.html", self.render("podcast-episode.html", root="../../", podcast=show, episode=rows[0]))):
+            self.assertIn("Emerald%20Monarchs%20of%20Avalor.png", page)
+            self.assertIn("An%20Inheritance%20of%20Crowns.m4a", page)
+            (site/path).parent.mkdir(parents=True, exist_ok=True)
+            (site/path).write_text(page, encoding="utf-8")
+        catalog = generate_media(self.root, site)
+        result = publish_optimized_media(site, catalog)
+        variant = max(catalog[cover]["variants"], key=lambda v: v["width"])["path"]
+        self.assertTrue((site/variant).is_file())
+        self.assertFalse((site/cover).exists())
+        self.assertTrue((site/audio).is_file())
+        self.assertEqual(result["remaining_audio"]["count"], 2)
+        for path in ("podcast/index.html", "podcast/episode-test/index.html"):
+            page = (site/path).read_text(encoding="utf-8")
+            self.assertIn(quote(variant), page)
+            self.assertNotIn(quote(cover), page)
+            self.assertIn(quote(audio), page)
+        generated = card(self.root, self.root/"_site", "podcast/episode-test", rows[0]["title"],
+                         rows[0]["summary"], "Audio documentary", cover)
+        self.assertTrue((self.root/"_site"/generated).is_file())
+
+    def test_asset_paths_still_fail_closed(self):
+        private = self.root/"private.png"
+        private.write_bytes(b"not an approved asset")
+        (self.root/"assets/uploads/podcast/linked.png").symlink_to(private)
+        for cover in ("private.png", "assets/uploads/../../private.png",
+                      "assets/uploads/podcast/Emerald%20Monarchs.png",
+                      "assets/uploads/podcast/linked.png",
+                      "assets/uploads/podcast/bad#name.png",
+                      "assets/uploads/podcast/bad?name.png"):
+            with self.subTest(cover=cover):
+                self.write(cover=cover, cover_alt="Test")
+                with self.assertRaises(ValueError):
+                    load_podcast(self.root, self.articles)
+                self.assertIsNone(image_source(self.root, cover))
 
     def test_share_copy_is_independent_of_episode_body(self):
         summary = "The full episode description.\n\nAnother paragraph with <details>."

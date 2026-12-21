@@ -15,7 +15,7 @@ SIZE = (1200, 630)
 GOLD = (225, 188, 127)
 CREAM = (244, 231, 203)
 MUTED = (183, 199, 192)
-PUBLIC_IMAGES = re.compile(r"assets/uploads/[a-zA-Z0-9_./-]+\.(?:png|jpg|jpeg|webp|gif)$", re.I)
+PUBLIC_IMAGES = re.compile(r"assets/uploads/(?:[a-zA-Z0-9_.-]+/)*[a-zA-Z0-9_. -]+\.(?:png|jpg|jpeg|webp|gif)$", re.I)
 
 
 def font(size: int, serif: bool = False, bold: bool = False):
@@ -76,7 +76,7 @@ def image_source(root: Path, raw: str | None):
     if not PUBLIC_IMAGES.fullmatch(path) or '..' in Path(path).parts:
         return None
     actual = root / path
-    return actual if actual.is_file() else None
+    return actual if (actual.is_file() and actual.resolve().is_relative_to((root / 'assets/uploads').resolve())) else None
 
 
 def lion_crest(root: Path):

@@ -53,7 +53,7 @@
       {% for group in podcast.groups %}
         <details class="podcast-volume" data-podcast-group data-group-series="{{group.series}}" data-group-order="{{loop.index0}}"{% if latest in group.episodes %} open{% endif %}>
           <summary class="podcast-volume-header">
-            <span class="podcast-volume-art">{% if group.cover %}<img src="{{root}}{{group.cover}}" alt="{{group.cover_alt}}" loading="lazy" decoding="async">{% else %}<img class="podcast-volume-crest" src="{{root}}assets/crest.svg" alt="" loading="lazy">{% endif %}</span>
+            <span class="podcast-volume-art">{% if group.cover %}<img src="{{root}}{{group.cover|urlencode}}" alt="{{group.cover_alt}}" loading="lazy" decoding="async">{% else %}<img class="podcast-volume-crest" src="{{root}}assets/crest.svg" alt="" loading="lazy">{% endif %}</span>
             <span class="podcast-volume-copy">
               {% if group.volume_number %}<span class="podcast-eyebrow">{{group.series_label}} · Volume {{group.volume_number}}</span>{% endif %}
               <span class="podcast-volume-title">{{group.title}}</span>
