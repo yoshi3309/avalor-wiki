@@ -70,7 +70,7 @@ content:
       - name: cover
         label: Episode cover art
         type: image
-        description: "Square artwork recommended. Leave blank to inherit the series cover."
+        description: "Square artwork recommended. Leave blank to inherit the series cover. Do not move or rename existing artwork used by published episodes; update every referencing episode if you relocate it."
         options:
           categories: [image]
           extensions: [jpg, jpeg, png, webp]
