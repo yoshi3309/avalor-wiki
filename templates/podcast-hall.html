@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "podcast-components.html" as pod %}
+{% block main %}
+<div class="content-container podcast-page podcast-hall">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{root}}">Archive Home</a><span>›</span><span>Podcast Hall</span></nav>
+  <header class="podcast-hall-header">
+    <h1>Podcast Hall</h1>
+    <p class="podcast-deck">Three ways to discover the world of Avalor: its history, its people, and the adventures around the table.</p>
+  </header>
+  <section class="podcast-section" aria-labelledby="shows">
+    <h2 id="shows">Explore the series</h2>
+    <div class="podcast-hall-grid">
+    {% for show in podcast.series %}
+      <article class="podcast-hall-show podcast-brand-{{show.key}}">
+        <a class="podcast-hall-art-link" href="{{root}}podcast/{{show.key}}/" aria-label="Explore {{show.title}}">{{pod.cover(root, show, show.title, 'podcast-hall-art')}}</a>
+        <div class="podcast-hall-copy">
+          <p class="podcast-eyebrow">{{show.format}}</p>
+          <h3><a href="{{root}}podcast/{{show.key}}/">{{show.title}}</a></h3>
+          <p>{{show.description}}</p>
+          <p class="podcast-meta">{% if show.episodes %}{{show.episodes|length}} episode{% if show.episodes|length != 1 %}s{% endif %}{% else %}Coming soon{% endif %}</p>
+          <a class="podcast-button" href="{{root}}podcast/{{show.key}}/">{% if show.episodes %}Explore episodes{% else %}About the series{% endif %}</a>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+  {% if episodes %}
+  <section class="podcast-section" data-podcast-continue hidden aria-labelledby="continue-heading">
+    <h2 id="continue-heading">Continue listening</h2>
+    {% for episode in episodes %}
+      <div class="podcast-hall-release" data-continue-id="{{episode.id}}" hidden>
+        <div><p class="podcast-meta">{{episode.series_label}}</p><h3><a href="{{root}}podcast/{{episode.id}}/">{{episode.episode_title}}</a></h3><p class="podcast-meta" data-continue-position></p></div>
+        <a class="podcast-button podcast-button-secondary" href="{{root}}podcast/{{episode.id}}/">Resume episode</a>
+      </div>
+    {% endfor %}
+  </section>
+  <section class="podcast-section" aria-labelledby="recent-releases">
+    <h2 id="recent-releases">Recent releases</h2>
+    {% for episode in episodes[:3] %}
+      <article class="podcast-hall-release">
+        {{pod.cover(root, episode, episode.series_label, 'podcast-release-art')}}
+        <div><p class="podcast-meta">{{pod.meta(episode)}}</p><h3><a href="{{root}}podcast/{{episode.id}}/">{{episode.episode_title}}</a></h3></div>
+        <a class="podcast-text-link" href="{{root}}podcast/{{episode.id}}/">Listen</a>
+      </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

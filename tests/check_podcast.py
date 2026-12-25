@@ -288,6 +288,50 @@ class PodcastTests(unittest.TestCase):
         self.assertIn('src="https://example.test/episode.mp3"', page)
         self.assertNotIn('href="https://example.test/episode.mp3" download', page)
 
+    def test_hall_series_and_season_numbering(self):
+        self.write(title="Volume 1: The Age of Founders - First Story")
+        self.write(id="history-two", number=2, volume_number=1, volume_title="")
+        for folder, rows in (
+            ("portraits", [{"id": "portrait-one", "number": 1}]),
+            ("misfits-managed", [{"id": "campaign-one", "number": 1, "season_number": 1},
+                                {"id": "campaign-two", "number": 1, "season_number": 2, "season_title": "Another campaign"}])):
+            path = self.root/"content/podcast"/folder
+            path.mkdir()
+            for changes in rows:
+                row = {**self.record, **changes}
+                row.pop("series")
+                (path/(row["id"]+".yml")).write_text(yaml.safe_dump(row))
+        show, rows = load_podcast(self.root, self.articles)
+        self.assertEqual([s["key"] for s in show["series"]], ["history", "portraits", "misfits-managed"])
+        history, portraits, misfits = show["series"]
+        self.assertEqual(len(history["episodes"]), 2)
+        self.assertEqual(len(portraits["episodes"]), 1)
+        self.assertEqual([g["title"] for g in misfits["groups"]], ["Escape from Blackwater Bay", "Another campaign"])
+        hall = self.render("podcast-hall.html", podcast=show, episodes=rows)
+        self.assertIn('href="../podcast/misfits-managed/"', hall)
+        self.assertEqual(hall.count('class="podcast-cover podcast-release-art"'), 3)
+        page = self.render("podcast.html", podcast=misfits, episodes=misfits["episodes"], series=SERIES, series_page="misfits-managed")
+        self.assertIn("Season 1", page)
+        self.assertIn("Season 2", page)
+        self.assertNotIn("First Story", page)
+        self.assertIn('data-season="2"', page)
+        duplicate = self.root/"content/podcast/misfits-managed/dupe.yml"
+        duplicate.write_text(yaml.safe_dump({**self.record, "id": "dupe", "series": "misfits-managed", "season_number": 1}))
+        with self.assertRaisesRegex(ValueError, "unique"):
+            load_podcast(self.root, self.articles)
+        duplicate.unlink()
+        self.write(id="history", number=3)
+        with self.assertRaisesRegex(ValueError, "episode ID"):
+            load_podcast(self.root, self.articles)
+
+    def test_hall_coming_soon_and_draft_privacy(self):
+        self.write(published=False, summary="DO NOT RENDER")
+        show, rows = load_podcast(self.root, self.articles)
+        hall = self.render("podcast-hall.html", podcast=show, episodes=rows)
+        self.assertEqual(hall.count("Coming soon"), 3)
+        self.assertNotIn("DO NOT RENDER", hall)
+        self.assertNotIn("<audio", hall)
+
     def test_missing_audio_and_unknown_related_fail_closed(self):
         for changes in ({"audio_file": ""}, {"audio_file":"assets/uploads/podcast/missing.mp3"},
                         {"audio_url":"https://example.test/audio"}, {"related":["unknown"]},

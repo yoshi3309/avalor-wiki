@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% import "podcast-components.html" as pod %}
 {% block main %}
-<div class="content-container podcast-page">
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{root}}">Archive Home</a><span>›</span><span>Podcast</span></nav>
+<div class="content-container podcast-page podcast-brand-{{podcast.key|default('history')}}">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{root}}">Archive Home</a><span>›</span><a href="{{root}}podcast/">Podcast Hall</a><span>›</span><span>{{podcast.title}}</span></nav>
   <header class="podcast-hero">
     {{pod.cover(root, podcast, podcast.title, 'podcast-show-art')}}
     <div class="podcast-hero-copy">
-      <p class="podcast-eyebrow">ROYAL COMMISSION OF HISTORICAL INQUIRY</p>
+      <p class="podcast-eyebrow">{{podcast.format|default("Royal Commission of Historical Inquiry")}}</p>
       <h1>{{podcast.title}}</h1>
       <p class="podcast-deck">{{podcast.description}}</p>
-      {% if episodes %}<a class="podcast-button" href="#latest-episode">Listen to the latest episode</a>{% else %}<p class="podcast-soon">The first recordings are in preparation.</p>{% endif %}
+      {% if episodes %}<div class="podcast-share"><a class="podcast-button" href="#latest-episode">Latest episode</a>{% if podcast.first %}<a class="podcast-button podcast-button-secondary" href="{{root}}podcast/{{podcast.first.id}}/">Start from the beginning</a>{% endif %}</div>{% else %}<p class="podcast-soon">The first recordings are in preparation.</p>{% endif %}
     </div>
   </header>
   {% if episodes %}
@@ -35,7 +35,7 @@
         <label class="podcast-filter podcast-search">Search episodes
           <input type="search" data-podcast-search placeholder="Title, person or subject" aria-controls="episode-list">
         </label>
-        <label class="podcast-filter">Series
+        <label class="podcast-filter"{% if series_page %} hidden{% endif %}>Series
           <select data-podcast-filter aria-controls="episode-list">
             <option value="all">All series</option>
             {% for key,label in series.items() %}{% if episodes|selectattr('series','equalto',key)|list %}<option value="{{key}}">{{label}}</option>{% endif %}{% endfor %}
@@ -51,11 +51,11 @@
       <p class="podcast-meta" data-podcast-count role="status">{{episodes|length}} episode{% if episodes|length != 1 %}s{% endif %}</p>
       <div id="episode-list" class="podcast-volumes">
       {% for group in podcast.groups %}
-        <details class="podcast-volume" data-podcast-group data-group-series="{{group.series}}" data-group-order="{{loop.index0}}"{% if latest in group.episodes %} open{% endif %}>
+        <details class="podcast-volume" data-podcast-group data-group-series="{{group.series}}" data-group-order="{{loop.index0}}"{% if latest in group.episodes or podcast.key == "portraits" %} open{% endif %}>
           <summary class="podcast-volume-header">
             <span class="podcast-volume-art">{% if group.cover %}<img src="{{root}}{{group.cover|urlencode}}" alt="{{group.cover_alt}}" loading="lazy" decoding="async">{% else %}<img class="podcast-volume-crest" src="{{root}}assets/crest.svg" alt="" loading="lazy">{% endif %}</span>
             <span class="podcast-volume-copy">
-              {% if group.volume_number %}<span class="podcast-eyebrow">{{group.series_label}} · Volume {{group.volume_number}}</span>{% endif %}
+              {% if group.season_number %}<span class="podcast-eyebrow">Season {{group.season_number}}</span>{% elif group.volume_number %}<span class="podcast-eyebrow">{{group.series_label}} · Volume {{group.volume_number}}</span>{% endif %}
               <span class="podcast-volume-title">{{group.title}}</span>
               <span class="podcast-meta" data-volume-count>{{group.episodes|length}} episode{% if group.episodes|length != 1 %}s{% endif %}</span>
             </span>
@@ -63,12 +63,12 @@
           </summary>
           <div class="podcast-rows">
           {% for episode in group.episodes %}
-            <article class="podcast-row" data-podcast-series="{{episode.series}}" data-episode-id="{{episode.id}}" data-number="{{episode.number or 0}}" data-date="{{episode.date}}" data-search="{{episode.episode_title}} {{episode.title}} {{episode.summary}} {{group.title}} {{group.series_label}}">
-              <span class="podcast-row-number">{% if episode.number %}{{'%02d'|format(episode.number)}}{% else %}—{% endif %}</span>
+            <article class="podcast-row" data-podcast-series="{{episode.series}}" data-episode-id="{{episode.id}}" data-number="{{episode.number or 0}}" data-season="{{episode.season_number or 0}}" data-date="{{episode.date}}" data-search="{{episode.episode_title}} {{episode.title}} {{episode.summary}} {{group.title}} {{group.series_label}} {% for article in episode.related %}{{article.title}} {% endfor %}">
+              {% if episode.series == 'portraits' and episode.cover %}<img class="podcast-portrait-thumb" src="{{root}}{{episode.cover|urlencode}}" alt="{{episode.cover_alt}}" loading="lazy">{% else %}<span class="podcast-row-number">{% if episode.number %}{{'%02d'|format(episode.number)}}{% else %}—{% endif %}</span>{% endif %}
               <div class="podcast-row-copy">
                 <h3><a href="{{root}}podcast/{{episode.id}}/">{{episode.episode_title}}</a></h3>
                 <p class="podcast-meta">{{episode.date_display}} · {{episode.duration}}</p>
-                <p class="podcast-resume" data-podcast-resume hidden></p>
+                {% if episode.series == "portraits" and episode.related %}<p class="podcast-meta">{% for article in episode.related %}<a href="{{root}}articles/{{article.slug}}/">{{article.title}}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}<p class="podcast-resume" data-podcast-resume hidden></p>
               </div>
               <div class="podcast-row-player">{{pod.audio(root, episode)}}</div>
             </article>
@@ -79,14 +79,7 @@
       </div>
       <p class="podcast-meta" data-podcast-empty hidden>No episodes match your search.</p>
     </section>
-  {% else %}
-    <section class="podcast-section" aria-labelledby="podcast-series-heading">
-      <h2 id="podcast-series-heading">The series</h2>
-      <div class="podcast-series-grid">
-        <article><span class="podcast-series-mark" aria-hidden="true">◷</span><h3>The History of Avalor</h3><p>Follow the history of the realm through its eras, from the world before Avalor to the lives and decisions that shaped its legacy.</p></article>
-        <article><span class="podcast-series-mark" aria-hidden="true">♙</span><h3>Portraits</h3><p>Discover the people behind the history in dedicated documentary profiles, each exploring a life and its legacy.</p></article>
-      </div>
-    </section>
   {% endif %}
+  <p class="podcast-back"><a class="podcast-text-link" href="{{root}}podcast/">Back to the Podcast Hall</a></p>
 </div>
 {% endblock %}

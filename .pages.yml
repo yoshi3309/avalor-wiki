@@ -41,7 +41,7 @@ content:
           rename: safe
       - {name: cover_alt, label: Cover image description (required when using art), type: string}
   - name: podcast
-    label: Podcast episodes
+    label: History & legacy podcast episodes
     type: collection
     path: content/podcast
     format: yaml
@@ -59,9 +59,103 @@ content:
         options:
           values: [history, portraits, specials]
       - {name: volume_number, label: Volume number (optional), type: number, description: "Use the same number for all episodes in a volume."}
-      - {name: volume_title, label: Volume title (optional), type: string, description: "Required when assigning a volume number. Enter the name alone (e.g. The Age of Founders), not the number. A matching Volume N: prefix is accepted automatically."}
+      - {name: volume_title, label: Volume title (optional), type: string, description: "Leave blank for existing volumes; enter the exact name for a new volume. A matching Volume N: prefix is accepted automatically."}
       - {name: episode_title, label: Short library episode title (optional), type: string, description: "Without the volume prefix; the full episode page title and share title remain separate."}
       - {name: number, label: Episode number (required for history), type: number, description: "Continue numbering across volumes."}
+      - {name: date, label: Release date YYYY-MM-DD, type: string, required: true}
+      - {name: duration, label: Actual runtime MM:SS or H:MM:SS, type: string, required: true}
+      - {name: summary, label: Full episode description, type: text, required: true, description: "The complete synopsis shown on the podcast and episode pages."}
+      - {name: share_title, label: Link preview title (optional), type: string, description: "Used in Discord and iMessage previews and the social image. Leave blank to use the episode page title."}
+      - {name: share_description, label: Link preview description (Discord and iMessage), type: text, description: "Short standalone teaser (120–180 characters recommended). Leave blank to use an excerpt of the full description. This text is not displayed in the episode body."}
+      - name: cover
+        label: Episode cover art
+        type: image
+        description: "Square artwork recommended. Leave blank to inherit the series cover. Do not move or rename existing artwork used by published episodes; update every referencing episode if you relocate it."
+        options:
+          categories: [image]
+          extensions: [jpg, jpeg, png, webp]
+          rename: safe
+      - {name: cover_alt, label: Cover image description (required for custom cover), type: string}
+      - name: audio_file
+        label: Upload or select final audio file
+        type: file
+        description: "Upload only approved release audio. Everything uploaded here is public, even before publishing the episode record."
+        options:
+          path: assets/uploads/podcast
+          categories: [audio]
+          extensions: [mp3, m4a, ogg, opus, wav]
+          maxsize: 60MB
+          rename: safe
+      - {name: audio_url, label: Alternative public HTTPS audio URL, type: string, description: "Use instead of audio_file for large or externally hosted recordings. Must point directly to playable audio."}
+      - {name: notes, label: Public show notes (optional), type: text}
+      - {name: transcript, label: Approved transcript (optional), type: text}
+      - name: related
+        label: Related public article slugs
+        type: string
+        list: true
+      - {name: published, label: Publish approved episode, type: boolean, default: false, description: "A false value hides the rendered page, not the source in GitHub. Never save embargoed or Keeper-only content in this repository."}
+  - name: podcast-portraits
+    label: Podcast — Portraits
+    type: collection
+    path: content/podcast/portraits
+    format: yaml
+    filename: "{id}.yml"
+    view:
+      primary: title
+      fields: [number, date, published]
+    fields:
+      - {name: id, label: Permanent episode URL slug, type: string, required: true, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"}
+      - {name: title, label: Episode title, type: string, required: true}
+      - {name: number, label: Portrait episode number, type: number, required: true}
+      - {name: episode_title, label: Short character profile title (optional), type: string}
+      - {name: date, label: Release date YYYY-MM-DD, type: string, required: true}
+      - {name: duration, label: Actual runtime MM:SS or H:MM:SS, type: string, required: true}
+      - {name: summary, label: Full episode description, type: text, required: true, description: "The complete synopsis shown on the podcast and episode pages."}
+      - {name: share_title, label: Link preview title (optional), type: string, description: "Used in Discord and iMessage previews and the social image. Leave blank to use the episode page title."}
+      - {name: share_description, label: Link preview description (Discord and iMessage), type: text, description: "Short standalone teaser (120–180 characters recommended). Leave blank to use an excerpt of the full description. This text is not displayed in the episode body."}
+      - name: cover
+        label: Episode cover art
+        type: image
+        description: "Square artwork recommended. Leave blank to inherit the series cover. Do not move or rename existing artwork used by published episodes; update every referencing episode if you relocate it."
+        options:
+          categories: [image]
+          extensions: [jpg, jpeg, png, webp]
+          rename: safe
+      - {name: cover_alt, label: Cover image description (required for custom cover), type: string}
+      - name: audio_file
+        label: Upload or select final audio file
+        type: file
+        description: "Upload only approved release audio. Everything uploaded here is public, even before publishing the episode record."
+        options:
+          path: assets/uploads/podcast
+          categories: [audio]
+          extensions: [mp3, m4a, ogg, opus, wav]
+          maxsize: 60MB
+          rename: safe
+      - {name: audio_url, label: Alternative public HTTPS audio URL, type: string, description: "Use instead of audio_file for large or externally hosted recordings. Must point directly to playable audio."}
+      - {name: notes, label: Public show notes (optional), type: text}
+      - {name: transcript, label: Approved transcript (optional), type: text}
+      - name: related
+        label: Related public article slugs
+        type: string
+        list: true
+      - {name: published, label: Publish approved episode, type: boolean, default: false, description: "A false value hides the rendered page, not the source in GitHub. Never save embargoed or Keeper-only content in this repository."}
+  - name: podcast-misfits-managed
+    label: Podcast — The Misfits Managed
+    type: collection
+    path: content/podcast/misfits-managed
+    format: yaml
+    filename: "{id}.yml"
+    view:
+      primary: title
+      fields: [number, date, published]
+    fields:
+      - {name: id, label: Permanent episode URL slug, type: string, required: true, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"}
+      - {name: title, label: Episode title, type: string, required: true}
+      - {name: season_number, label: Campaign season number, type: number, required: true, description: "Season 1 is Escape from Blackwater Bay."}
+      - {name: season_title, label: Campaign name (required for new seasons), type: string}
+      - {name: number, label: Episode number within this season, type: number, required: true}
+      - {name: episode_title, label: Short episode title (optional), type: string}
       - {name: date, label: Release date YYYY-MM-DD, type: string, required: true}
       - {name: duration, label: Actual runtime MM:SS or H:MM:SS, type: string, required: true}
       - {name: summary, label: Full episode description, type: text, required: true, description: "The complete synopsis shown on the podcast and episode pages."}

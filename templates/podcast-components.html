@@ -1,11 +1,11 @@
 {% macro cover(root, item, show_title, class_name) -%}
 <div class="podcast-cover {{class_name}}">
   {% if item.cover %}<img src="{{root}}{{item.cover|urlencode}}" alt="{{item.cover_alt}}" loading="lazy" decoding="async">
-  {% else %}<div class="podcast-cover-fallback" aria-label="{{show_title}} cover"><img src="{{root}}assets/crest.svg" alt="" width="80" height="80"><span>{{show_title}}</span><small>ROYAL COMMISSION</small></div>{% endif %}
+  {% else %}<div class="podcast-cover-fallback" aria-label="{{show_title}} cover"><img src="{{root}}assets/crest.svg" alt="" width="80" height="80"><span>{{show_title}}</span></div>{% endif %}
 </div>
 {%- endmacro %}
 {% macro meta(episode) -%}
-{{episode.series_label}}{% if episode.number %} · Ep. {{'%02d'|format(episode.number)}}{% endif %} · {{episode.date_display}} · {{episode.duration}}
+{{episode.series_label}}{% if episode.season_number %} · S{{"%02d"|format(episode.season_number)}}{% endif %}{% if episode.number %} · Ep. {{'%02d'|format(episode.number)}}{% endif %} · {{episode.date_display}} · {{episode.duration}}
 {%- endmacro %}
 {% macro audio(root, episode) -%}
   <audio controls preload="none" data-podcast-audio data-episode-id="{{episode.id}}" data-episode-series="{{episode.series}}" data-episode-number="{{episode.number or 0}}" aria-label="Play {{episode.title}}" src="{% if episode.external_audio %}{{episode.audio}}{% else %}{{root}}{{episode.audio|urlencode}}{% endif %}">

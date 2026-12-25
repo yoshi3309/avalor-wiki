@@ -14,7 +14,7 @@
     try { localStorage.setItem(prefix + key, String(value)); } catch { /* Playback still works. */ }
   };
   const normalize = value => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const story = (a, b) => Number(a.dataset.number) - Number(b.dataset.number) ||
+  const story = (a, b) => Number(a.dataset.season || 0) - Number(b.dataset.season || 0) || Number(a.dataset.number) - Number(b.dataset.number) ||
     a.dataset.date.localeCompare(b.dataset.date) || a.dataset.episodeId.localeCompare(b.dataset.episodeId);
   const chronological = (a, b) => a.dataset.date.localeCompare(b.dataset.date) || story(a, b);
   const countText = count => count + (count === 1 ? " episode" : " episodes");
@@ -79,6 +79,19 @@
     const value = Number(read("position:" + id));
     return Number.isFinite(value) && value > 0 ? value : 0;
   }
+  const continueSection = document.querySelector("[data-podcast-continue]");
+  if (continueSection) {
+    const candidates = [...continueSection.querySelectorAll("[data-continue-id]")];
+    const recent = read("last-episode");
+    const next = candidates.find(item => item.dataset.continueId === recent && position(recent) >= 5)
+      || candidates.find(item => position(item.dataset.continueId) >= 5);
+    if (next) {
+      const seconds = position(next.dataset.continueId);
+      next.querySelector("[data-continue-position]").textContent = "Continue at " + Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+      next.hidden = false;
+      continueSection.hidden = false;
+    }
+  }
   function resumeLabel(id, seconds) {
     rows.filter(row => row.dataset.episodeId === id).forEach(row => {
       const label = row.querySelector("[data-podcast-resume]");
@@ -118,6 +131,7 @@
         activeAudio.pause();
       }
       activeAudio = player;
+      write("last-episode", id);
       audio.forEach(other => { if (other !== player && !other.paused) other.pause(); });
       if (player.readyState && player.currentTime === 0) restore();
     });

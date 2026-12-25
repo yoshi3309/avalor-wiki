@@ -96,3 +96,28 @@ html[data-appearance="vellum"] .podcast-page{--pod-bg:#f3e8d3;--pod-panel:#fbf3e
  .podcast-row-player audio{height:40px}
 }
 @media(max-width:360px){.podcast-library-tools{grid-template-columns:1fr}.podcast-search{grid-column:auto}}
+
+/* Podcast Hall: compact show discovery, distinct series identities. */
+.podcast-hall-header{padding:24px 0 8px;max-width:800px}
+.podcast-hall-header h1{font:500 clamp(2.4rem,5vw,4rem)/1.12 var(--font-display);color:var(--pod-ink);margin:0 0 12px}
+.podcast-hall-header .podcast-deck{margin-bottom:0}
+.podcast-hall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.podcast-hall-show{display:flex;flex-direction:column;min-width:0;background:var(--pod-panel);border:1px solid var(--pod-line)}
+.podcast-hall-art-link{display:block;padding:16px 16px 0}
+.podcast-hall-art{max-width:190px;margin:0 auto}
+.podcast-hall-copy{padding:18px;display:flex;flex-direction:column;flex:1;align-items:flex-start}
+.podcast-hall-copy h3 a,.podcast-hall-release h3 a{color:var(--pod-ink);text-decoration:none}
+.podcast-hall-copy h3 a:hover,.podcast-hall-release h3 a:hover{text-decoration:underline}
+.podcast-hall-copy .podcast-button{margin-top:auto}
+.podcast-hall-copy .podcast-eyebrow{font-size:.69rem;letter-spacing:.08em}
+.podcast-brand-portraits .podcast-cover-fallback{background:radial-gradient(circle at 50% 35%,#685346,#302823 78%);color:#f2ddba}
+.podcast-brand-misfits-managed .podcast-cover-fallback{background:radial-gradient(circle at 50% 35%,#694448,#282333 78%);color:#f8d8be}
+.podcast-hall-release{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--pod-line)}
+.podcast-hall-release>div:not(.podcast-cover){flex:1;min-width:0}
+.podcast-hall-release h3{margin:0;font-size:1.12rem}
+.podcast-hall-release .podcast-meta{margin:0 0 4px}
+.podcast-release-art{width:66px;flex:0 0 66px}
+.podcast-release-art .podcast-cover-fallback span{display:none}
+.podcast-portrait-thumb{width:40px;height:40px;object-fit:cover;border:1px solid var(--pod-line)}
+@media(max-width:850px){.podcast-hall-grid{grid-template-columns:1fr}.podcast-hall-show{flex-direction:row}.podcast-hall-art-link{padding:16px 0 16px 16px;flex:0 0 132px}.podcast-hall-art{width:100%}.podcast-hall-art .podcast-cover-fallback span{font-size:.85rem}}
+@media(max-width:430px){.podcast-hall-art-link{flex-basis:92px;padding:12px 0 12px 12px}.podcast-hall-copy{padding:12px}.podcast-hall-art .podcast-cover-fallback span{font-size:.68rem}.podcast-hall-release{gap:10px}.podcast-release-art{width:45px;flex-basis:45px}.podcast-portrait-thumb{width:28px;height:28px}}
