@@ -1249,14 +1249,14 @@ def preview_subject(values):
         label = 'Audio Documentary'
         episode = values.get('episode')
         if episode:
-            label = episode['series_label'] + (f" / EPISODE {episode['number']:02d}" if episode['number'] else '')
+            label = episode['series_label'] + (f" / S{episode['season_number']:02d}" if episode['season_number'] else '') + (f" / EPISODE {episode['number']:02d}" if episode['number'] else '')
             artwork = episode.get('cover') or None
             # Social metadata and generated artwork use the short share copy,
             # independent of the full synopsis rendered on the episode page.
             title = episode['share_title'] or title
             summary = episode['share_description']
         else:
-            artwork = PODCAST.get('cover') or None
+            artwork = values.get('podcast', PODCAST).get('cover') or None
     elif kind == 'reading-desk':
         label = 'Personal Reading Desk'
     elif kind == 'all':
@@ -1444,9 +1444,11 @@ render('gazette.html','gazette/index.html',depth=1,page_type='gazette',title='Th
 for issue in GAZETTE_ISSUES:
     render('gazette-issue.html',f'gazette/{issue["id"]}/index.html',depth=2,page_type='gazette',title=issue['title']+' · The Royal Gazette',description=issue['intro'],crumbs=issue['title'],gazette_issue=issue)
 
-render('podcast.html','podcast/index.html',depth=1,page_type='podcast',title=PODCAST['title'],crumbs='Podcast',description=PODCAST['description'],podcast=PODCAST,episodes=PODCAST_EPISODES,series=PODCAST_SERIES)
+render('podcast-hall.html','podcast/index.html',depth=1,page_type='podcast',title='Podcast Hall',crumbs='Podcast Hall',description='Discover the audio series of the Archives of Avalor.',podcast=PODCAST,episodes=PODCAST_EPISODES)
+for podcast_series in PODCAST['series']:
+    render('podcast.html',f"podcast/{podcast_series['key']}/index.html",depth=2,page_type='podcast',title=podcast_series['title'],crumbs=podcast_series['title'],description=podcast_series['description'],podcast=podcast_series,episodes=podcast_series['episodes'],series=PODCAST_SERIES,series_page=podcast_series['key'])
 for episode in PODCAST_EPISODES:
-    render('podcast-episode.html',f'podcast/{episode["id"]}/index.html',depth=2,page_type='podcast',title=episode['title']+' · '+PODCAST['title'],crumbs=episode['title'],description=episode['summary'],episode=episode,podcast=PODCAST)
+    render('podcast-episode.html',f'podcast/{episode["id"]}/index.html',depth=2,page_type='podcast',title=episode['title']+' · '+episode['series_label'],crumbs=episode['title'],description=episode['summary'],episode=episode,podcast=PODCAST)
 render('map.html','map/index.html',depth=1,page_type='map',title='The Cartographer\'s Table',crumbs='Interactive map',map=MAP,map_data=MAP_DATA,atlas_history_events=ATLAS_HISTORY_EVENTS,atlas_history_periods=PERIODS,atlas_history_count=len(ATLAS_HISTORY_LINKS))
 render('gallery.html','gallery/index.html',depth=1,page_type='gallery',title='Illustration Gallery',crumbs='Illustration Gallery',gallery_items=GALLERY_ITEMS,gallery_collections=GALLERY_COLLECTIONS,active_gallery_collection=None,gallery_data=GALLERY_ITEMS)
 for wing in GALLERY_COLLECTIONS:

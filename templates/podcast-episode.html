@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% import "podcast-components.html" as pod %}
 {% block main %}
-<div class="content-container podcast-page">
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{root}}">Archive Home</a><span>›</span><a href="{{root}}podcast/">Podcast</a><span>›</span><span>{{episode.title}}</span></nav>
+<div class="content-container podcast-page podcast-brand-{{episode.series}}">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{root}}">Archive Home</a><span>›</span><a href="{{root}}podcast/">Podcast Hall</a><span>›</span><a href="{{root}}podcast/{{episode.series}}/">{{episode.series_label}}</a><span>›</span><span>{{episode.title}}</span></nav>
   <header class="podcast-hero podcast-episode-hero">
-    {{pod.cover(root, episode, podcast.title, 'podcast-show-art')}}
+    {{pod.cover(root, episode, episode.series_label, 'podcast-show-art')}}
     <div class="podcast-hero-copy">
-      <a href="{{root}}podcast/" class="podcast-eyebrow">{{episode.series_label}}</a>
+      <a href="{{root}}podcast/{{episode.series}}/" class="podcast-eyebrow">{{episode.series_label}}</a>
       <p class="podcast-meta">{{pod.meta(episode)}}</p>
       <h1>{{episode.title}}</h1>
       {% for paragraph in episode.summary.splitlines() %}{% if paragraph.strip() %}
@@ -32,6 +32,6 @@
   {% if episode.transcript %}
   <section class="podcast-section podcast-reading"><details class="podcast-transcript"><summary>Episode transcript</summary><div class="podcast-transcript-text">{{episode.transcript}}</div></details></section>
   {% endif %}
-  <p class="podcast-back"><a class="podcast-text-link" href="{{root}}podcast/">Browse all episodes</a></p>
+  <p class="podcast-back"><a class="podcast-text-link" href="{{root}}podcast/{{episode.series}}/">Browse {{episode.series_label}} episodes</a></p>
 </div>
 {% endblock %}

@@ -79,7 +79,12 @@ assert 'href="./podcast/"' in (SITE/'index.html').read_text(encoding='utf-8')
 
 # Test the actual generated episode pages, not just synthetic fixtures.
 import yaml
-for source in sorted((ROOT/'content/podcast').glob('*.yml')):
+hall = (SITE/'podcast/index.html').read_text(encoding='utf-8')
+for key in ('history', 'portraits', 'misfits-managed'):
+    assert f'href="../podcast/{key}/"' in hall
+    assert (SITE/f'podcast/{key}/index.html').is_file()
+assert hall.count('class="podcast-cover podcast-release-art"') <= 3
+for source in sorted((ROOT/'content/podcast').rglob('*.yml')):
     episode = yaml.safe_load(source.read_text(encoding='utf-8'))
     if episode.get('published') is not True:
         continue
