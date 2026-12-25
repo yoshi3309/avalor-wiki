@@ -32,14 +32,32 @@ content:
       - {name: title, label: Podcast name, type: string, required: true}
       - {name: description, label: Public series description, type: text, required: true}
       - name: cover
-        label: Series cover art
+        label: The History of Avalor main cover
         type: image
-        description: "Approved square artwork; the Archive crest is used when no cover is selected."
+        description: "Permanent show cover; volume and episode artwork is set on episode records."
         options:
           categories: [image]
           extensions: [jpg, jpeg, png, webp]
           rename: safe
       - {name: cover_alt, label: Cover image description (required when using art), type: string}
+      - name: portraits_cover
+        label: Portraits main cover
+        type: image
+        description: "Permanent show cover, independent of episode artwork."
+        options:
+          categories: [image]
+          extensions: [jpg, jpeg, png, webp]
+          rename: safe
+      - {name: portraits_cover_alt, label: Portraits cover image description, type: string}
+      - name: misfits_managed_cover
+        label: The Misfits Managed main cover
+        type: image
+        description: "Permanent show cover, independent of episode artwork."
+        options:
+          categories: [image]
+          extensions: [jpg, jpeg, png, webp]
+          rename: safe
+      - {name: misfits_managed_cover_alt, label: The Misfits Managed cover image description, type: string}
   - name: podcast
     label: History & legacy podcast episodes
     type: collection

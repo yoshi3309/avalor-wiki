@@ -124,3 +124,5 @@ The public site is static and does not need a database, paid CDN, account system
 ### Podcast Hall
 
 The public `/podcast/` hub links to `/podcast/history/`, `/podcast/portraits/` and `/podcast/misfits-managed/`. Published episode URLs remain `/podcast/<id>/`. Use the History & legacy collection for existing records, the Portraits collection for character profiles, and The Misfits Managed collection for campaign commentary. The latter restarts episode numbering in each season (season 1 is Escape from Blackwater Bay). Existing History volumes inherit their established titles when the repeated title field is omitted; a new volume requires its title. Keep all scripts, production notes and Keeper-only material outside the public repository. The Hall never renders unpublished episodes. Browser-local playback progress remains available across the new pages.
+
+Permanent cover artwork is managed under **Podcast series settings**: each main show cover appears on the Hall and its series landing page. Episode artwork remains separate and takes priority for individual episodes and volume/season artwork. Upload approved square artwork only.

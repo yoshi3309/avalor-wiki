@@ -12,7 +12,7 @@
     <div class="podcast-hall-grid">
     {% for show in podcast.series %}
       <article class="podcast-hall-show podcast-brand-{{show.key}}">
-        <a class="podcast-hall-art-link" href="{{root}}podcast/{{show.key}}/" aria-label="Explore {{show.title}}">{{pod.cover(root, show, show.title, 'podcast-hall-art')}}</a>
+        <a class="podcast-hall-art-link" href="{{root}}podcast/{{show.key}}/" aria-label="Explore {{show.title}}">{{pod.cover(root, show, show.title, 'podcast-hall-art podcast-master-art')}}</a>
         <div class="podcast-hall-copy">
           <p class="podcast-eyebrow">{{show.format}}</p>
           <h3><a href="{{root}}podcast/{{show.key}}/">{{show.title}}</a></h3>
