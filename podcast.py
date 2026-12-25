@@ -117,7 +117,7 @@ def group_podcast(episodes):
                     (list(SERIES).index(group["series"]), group["season_number"] or group["volume_number"] or 0))
     for group in result:
         group["episodes"].sort(key=lambda item: (item["number"] or 0, item["date"], item["id"]))
-        artwork = next((item for item in group["episodes"] if item["cover"]), group["episodes"][0])
+        artwork = next((item for item in group["episodes"] if item.get("episode_cover")), group["episodes"][0])
         group.update(cover=artwork["cover"], cover_alt=artwork["cover_alt"])
     return result
 
@@ -125,9 +125,13 @@ def load_podcast(root, by_slug):
     show = yaml.safe_load((root/"data/podcast.yml").read_text(encoding="utf-8"))
     if not isinstance(show, dict):
         raise ValueError("Podcast settings must be a YAML mapping")
+    series_covers = {"history": cover_fields(root, show, "History series cover")}
+    for key in ("portraits", "misfits-managed"):
+        prefix = key.replace("-", "_")
+        series_covers[key] = cover_fields(root, {"cover": show.get(prefix + "_cover"), "cover_alt": show.get(prefix + "_cover_alt")}, SERIES[key] + " series cover")
     show = {"title": required(show, "title", "Podcast settings"),
             "description": required(show, "description", "Podcast settings"),
-            **cover_fields(root, show, "Podcast cover")}
+            **series_covers["history"]}
     episodes = []
     seen_numbers = set()
     seen_ids = set()
@@ -230,8 +234,9 @@ def load_podcast(root, by_slug):
             "audio": audio, "external_audio": bool(external), "related": [by_slug[slug] for slug in refs],
             "notes": str(row.get("notes") or "").strip(), "transcript": str(row.get("transcript") or "").strip(),
             **cover_fields(root, row, ident)}
-        if not episode["cover"] and series == "history":
-            episode.update({key: show[key] for key in ("cover", "cover_alt")})
+        episode["episode_cover"] = bool(episode["cover"])
+        if not episode["cover"]:
+            episode.update(series_covers.get(series, {}))
         episodes.append(episode)
     episodes.sort(key=lambda item: (item["date"], item["number"] or 0, item["id"]), reverse=True)
     show["groups"] = group_podcast(episodes)
@@ -241,14 +246,13 @@ def load_podcast(root, by_slug):
         if key == "specials" and not rows:
             continue
         groups = [group for group in show["groups"] if group["series"] == key]
-        art = next((episode for episode in rows if episode["cover"]), {})
+        art = series_covers.get(key, {})
         series_show = {"key": key, "title": title, **SERIES_DETAILS[key],
                        "episodes": rows, "groups": groups,
                        "cover": art.get("cover", ""), "cover_alt": art.get("cover_alt", ""),
                        "first": groups[0]["episodes"][0] if groups else None}
         if key == "history":
             series_show.update(title=show["title"], description=show["description"],
-                               cover=show["cover"] or series_show["cover"],
-                               cover_alt=show["cover_alt"] or series_show["cover_alt"])
+                               cover=show["cover"], cover_alt=show["cover_alt"])
         show["series"].append(series_show)
     return show, episodes

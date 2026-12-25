@@ -4,7 +4,7 @@
 <div class="content-container podcast-page podcast-brand-{{podcast.key|default('history')}}">
   <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{root}}">Archive Home</a><span>›</span><a href="{{root}}podcast/">Podcast Hall</a><span>›</span><span>{{podcast.title}}</span></nav>
   <header class="podcast-hero">
-    {{pod.cover(root, podcast, podcast.title, 'podcast-show-art')}}
+    {{pod.cover(root, podcast, podcast.title, 'podcast-show-art podcast-master-art')}}
     <div class="podcast-hero-copy">
       <p class="podcast-eyebrow">{{podcast.format|default("Royal Commission of Historical Inquiry")}}</p>
       <h1>{{podcast.title}}</h1>

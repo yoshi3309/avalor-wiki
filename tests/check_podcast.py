@@ -324,6 +324,32 @@ class PodcastTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "episode ID"):
             load_podcast(self.root, self.articles)
 
+    def test_permanent_series_cover_is_independent_of_episode_art(self):
+        for name in ("portrait-main.webp", "portrait-episode.webp", "misfits-main.webp"):
+            Image.new("RGB", (64, 64)).save(self.root/"assets/uploads/podcast"/name)
+        settings = self.root/"data/podcast.yml"
+        settings.write_text(settings.read_text() + """
+portraits_cover: assets/uploads/podcast/portrait-main.webp
+portraits_cover_alt: Permanent Portraits artwork
+misfits_managed_cover: assets/uploads/podcast/misfits-main.webp
+misfits_managed_cover_alt: Permanent Misfits artwork
+""")
+        self.write(series="portraits", cover="assets/uploads/podcast/portrait-episode.webp", cover_alt="Episode art")
+        show, rows = load_podcast(self.root, self.articles)
+        portraits = next(s for s in show["series"] if s["key"] == "portraits")
+        misfits = next(s for s in show["series"] if s["key"] == "misfits-managed")
+        self.assertTrue(portraits["cover"].endswith("portrait-main.webp"))
+        self.assertTrue(misfits["cover"].endswith("misfits-main.webp"))
+        self.assertTrue(rows[0]["cover"].endswith("portrait-episode.webp"))
+        self.assertTrue(portraits["groups"][0]["cover"].endswith("portrait-episode.webp"))
+        hall = self.render("podcast-hall.html", podcast=show, episodes=rows)
+        self.assertIn("portrait-main.webp", hall)
+        self.assertIn("misfits-main.webp", hall)
+        self.assertIn("podcast-master-art", hall)
+        settings.write_text(settings.read_text().replace("misfits-main.webp", "missing.webp"))
+        with self.assertRaisesRegex(ValueError, "approved public asset"):
+            load_podcast(self.root, self.articles)
+
     def test_hall_coming_soon_and_draft_privacy(self):
         self.write(published=False, summary="DO NOT RENDER")
         show, rows = load_podcast(self.root, self.articles)

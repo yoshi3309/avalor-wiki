@@ -1,5 +1,9 @@
 # Public show identity only. Upload approved artwork before assigning it here.
 title: The History of Avalor
 description: An audio documentary from the Royal Commission of Historical Inquiry, exploring the people, events, and choices that shaped our world.
-cover:
-cover_alt:
+cover: assets/uploads/podcast/the-history-of-avalor-series.webp
+cover_alt: The History of Avalor — emerald and gold lettering over an open illuminated chronicle and a sweeping kingdom landscape.
+portraits_cover: assets/uploads/podcast/portraits-of-avalor-series.webp
+portraits_cover_alt: The Portraits of Avalor — gold lettering and a silhouetted hero against the kingdom.
+misfits_managed_cover: assets/uploads/podcast/the-misfits-managed-series.webp
+misfits_managed_cover_alt: The Misfits Managed — gold lettering, a campaign map, a red twenty-sided die, and a lantern.
