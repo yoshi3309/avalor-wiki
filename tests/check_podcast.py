@@ -173,6 +173,40 @@ class PodcastTests(unittest.TestCase):
                          rows[0]["summary"], "Audio documentary", cover)
         self.assertTrue((self.root/"_site"/generated).is_file())
 
+    def test_cms_audio_filenames_with_apostrophes(self):
+        # The re-upload of Misfits Managed S01E02 uses the original filename,
+        # including spaces and a straight apostrophe. Curly punctuation is safe too.
+        for name in ("2 - He Literally Said Don't Touch the Water - Compress.m4a",
+                     "Don’t Touch the Water.m4a"):
+            with self.subTest(name=name):
+                audio = "assets/uploads/podcast/" + name
+                (self.root/audio).write_bytes(b"test fixture only")
+                self.write(audio_file="/"+audio)
+                show, rows = load_podcast(self.root, self.articles)
+                self.assertEqual(rows[0]["audio"], audio)
+                page = self.render("podcast-episode.html", root="../../", podcast=show, episode=rows[0])
+                self.assertIn(quote(audio), page)
+                self.assertNotIn(audio, page)
+        site = self.root/"_site"
+        shutil.copytree(self.root/"assets", site/"assets")
+        result = publish_optimized_media(site, {})
+        self.assertEqual(result["remaining_audio"]["count"], 3)
+        self.assertEqual(result["remaining_non_audio"]["count"], 0)
+
+    def test_audio_path_rejections_are_preserved(self):
+        private = self.root/"private.m4a"
+        private.write_bytes(b"not a public asset")
+        (self.root/"assets/uploads/podcast/linked.m4a").symlink_to(private)
+        (self.root/"assets/uploads/private.m4a").write_bytes(b"outside podcast directory")
+        for name in ("bad#name.m4a", "bad?name.m4a", "bad%27name.m4a", "not-audio.exe"):
+            (self.root/"assets/uploads/podcast"/name).write_bytes(b"disallowed filename")
+        for name in ("../private.m4a", "linked.m4a", "bad#name.m4a",
+                     "bad?name.m4a", "bad%27name.m4a", "not-audio.exe"):
+            with self.subTest(name=name):
+                self.write(audio_file="/assets/uploads/podcast/"+name)
+                with self.assertRaises(ValueError):
+                    load_podcast(self.root, self.articles)
+
     def test_asset_paths_still_fail_closed(self):
         private = self.root/"private.png"
         private.write_bytes(b"not an approved asset")
