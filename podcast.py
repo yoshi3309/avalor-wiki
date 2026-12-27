@@ -7,7 +7,8 @@ import yaml
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 ART = re.compile(r"assets/uploads/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._ -]+\.(?:jpg|jpeg|png|webp)", re.I)
-AUDIO = re.compile(r"assets/uploads/podcast/[A-Za-z0-9._ -]+\.(?:mp3|m4a|ogg|opus|wav)", re.I)
+# Apostrophes in CMS upload filenames are literal path characters, not URL delimiters.
+AUDIO = re.compile(r"assets/uploads/podcast/[A-Za-z0-9._ '’-]+\.(?:mp3|m4a|ogg|opus|wav)", re.I)
 SERIES = {"history": "The History of Avalor", "portraits": "Portraits", "misfits-managed": "The Misfits Managed", "specials": "Specials"}
 SERIES_DETAILS = {
     "history": {"description": "Explore the history of the realm, from its earliest kingdoms to the events that shaped its legacy.", "format": "In-world historical documentary"},
