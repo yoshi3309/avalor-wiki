@@ -93,7 +93,7 @@ content:
           categories: [image]
           extensions: [jpg, jpeg, png, webp]
           rename: safe
-      - {name: cover_alt, label: Cover image description (required for custom cover), type: string}
+      - {name: cover_alt, label: Cover image description, type: string, required: true, description: "Describe custom artwork for accessibility. If no custom cover is selected, enter Series cover."}
       - name: audio_file
         label: Upload or select final audio file
         type: file
@@ -139,7 +139,7 @@ content:
           categories: [image]
           extensions: [jpg, jpeg, png, webp]
           rename: safe
-      - {name: cover_alt, label: Cover image description (required for custom cover), type: string}
+      - {name: cover_alt, label: Cover image description, type: string, required: true, description: "Describe custom artwork for accessibility. If no custom cover is selected, enter Series cover."}
       - name: audio_file
         label: Upload or select final audio file
         type: file
@@ -187,7 +187,7 @@ content:
           categories: [image]
           extensions: [jpg, jpeg, png, webp]
           rename: safe
-      - {name: cover_alt, label: Cover image description (required for custom cover), type: string}
+      - {name: cover_alt, label: Cover image description, type: string, required: true, description: "Describe custom artwork for accessibility. If no custom cover is selected, enter Series cover."}
       - name: audio_file
         label: Upload or select final audio file
         type: file
